@@ -101,7 +101,12 @@ export class MockDatabase {
       this.state.set({
         ...defaults,
         ...saved,
-        volunteerRequests: saved.volunteerRequests ?? [],
+        volunteerRequests: (saved.volunteerRequests ?? []).map((request) => ({
+          ...request,
+          volunteer_user_id: request.volunteer_user_id ?? null,
+          removed_at: request.removed_at ?? null,
+          removed_by: request.removed_by ?? null,
+        })),
         nextVolunteerRequestId: saved.nextVolunteerRequestId ?? 1,
       });
     }

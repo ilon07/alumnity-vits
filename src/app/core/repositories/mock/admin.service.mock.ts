@@ -200,7 +200,13 @@ export class MockAdminService extends AdminService {
       passwords: { ...s.passwords, [user.id]: 'demo1234' },
       volunteerRequests: s.volunteerRequests.map((r) =>
         r.id === requestId
-          ? { ...r, status: 'accepted', accepted_at: now, accepted_by: s.currentUserId }
+          ? {
+            ...r,
+            status: 'accepted',
+            accepted_at: now,
+            accepted_by: s.currentUserId,
+            volunteer_user_id: user.id,
+          }
           : r),
     }));
   }
@@ -219,6 +225,16 @@ export class MockAdminService extends AdminService {
       passwords: Object.fromEntries(
         Object.entries(s.passwords).filter(([id]) => id !== volunteerId),
       ),
+      volunteerRequests: s.volunteerRequests.map((r) =>
+        r.volunteer_user_id === volunteerId
+          || (r.status === 'accepted' && r.email.toLowerCase() === volunteer.email.toLowerCase())
+          ? {
+            ...r,
+            status: 'removed',
+            removed_at: new Date().toISOString(),
+            removed_by: s.currentUserId,
+          }
+          : r),
     }));
   }
 }

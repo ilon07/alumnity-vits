@@ -55,7 +55,7 @@ export interface VolunteerRegistrationInput {
   contact_number: string;
 }
 
-export type VolunteerRequestStatus = 'pending' | 'accepted';
+export type VolunteerRequestStatus = 'pending' | 'accepted' | 'removed';
 
 export interface VolunteerRegistrationRequest {
   id: number;
@@ -67,6 +67,9 @@ export interface VolunteerRegistrationRequest {
   submitted_at: string;
   accepted_at: string | null;
   accepted_by: string | null;
+  volunteer_user_id: string | null;
+  removed_at: string | null;
+  removed_by: string | null;
 }
 // ---------- Events ----------
 export interface EventItem {

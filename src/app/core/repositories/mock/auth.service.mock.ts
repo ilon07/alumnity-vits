@@ -52,7 +52,7 @@ async signUp(input: SignUpInput): Promise<void> {
     await this.db.ensureLoaded();
     const duplicate = this.db.state().volunteerRequests.some(
       (r) => r.email.toLowerCase() === input.email.toLowerCase()
-        && r.status !== 'accepted',
+        && (r.status === 'pending' || r.status === 'accepted'),
     );
     if (duplicate) throw new Error('A pending request already exists for this email.');
     const now = new Date().toISOString();
@@ -68,6 +68,9 @@ async signUp(input: SignUpInput): Promise<void> {
         submitted_at: now,
         accepted_at: null,
         accepted_by: null,
+        volunteer_user_id: null,
+        removed_at: null,
+        removed_by: null,
       }],
       nextVolunteerRequestId: s.nextVolunteerRequestId + 1,
     }));

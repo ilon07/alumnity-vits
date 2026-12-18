@@ -77,6 +77,7 @@ async function markRequestAccepted(
   admin: SupabaseAdmin,
   requestId: number,
   adminId: string,
+  volunteerUserId: string,
 ) {
   const { data, error } = await admin
     .from('volunteer_registration_requests')
@@ -84,6 +85,7 @@ async function markRequestAccepted(
       status: 'accepted',
       accepted_at: new Date().toISOString(),
       accepted_by: adminId,
+      volunteer_user_id: volunteerUserId,
     })
     .eq('id', requestId)
     .eq('status', 'pending')
@@ -191,7 +193,7 @@ async function acceptExistingAccount(
   );
   if (recoveryError) throw recoveryError;
 
-  await markRequestAccepted(admin, request.id, adminId);
+  await markRequestAccepted(admin, request.id, adminId, userId);
 }
 
 Deno.serve(async (req) => {
@@ -296,7 +298,12 @@ Deno.serve(async (req) => {
         try {
           await setVolunteerRole(admin, inviteData.user.id);
           await setSetupClaim(admin, inviteData.user.id);
-          await markRequestAccepted(admin, request.id, authData.user.id);
+          await markRequestAccepted(
+            admin,
+            request.id,
+            authData.user.id,
+            inviteData.user.id,
+          );
         } catch (error) {
           await deleteNewAuthUser(admin, inviteData.user.id);
           throw error;
