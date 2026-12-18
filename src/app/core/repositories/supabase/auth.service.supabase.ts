@@ -3,6 +3,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { AuthService } from '../auth.service';
 import {
   AppUser, ProfileUpdate, SignInInput, SignUpInput, UserRole, USER_COLUMNS,
+  VolunteerRegistrationInput,
 } from '../../models';
 import { SUPABASE_CLIENT } from '../../supabase-client';
 
@@ -80,6 +81,44 @@ export class SupabaseAuthService extends AuthService {
       email, password, options: { data: profile },
     });
     if (error) throw error;
+  }
+
+  async registerVolunteer(input: VolunteerRegistrationInput): Promise<void> {
+    const { error } = await this.sb.rpc('submit_volunteer_request', {
+      p_first_name: input.first_name,
+      p_last_name: input.last_name,
+      p_email: input.email,
+      p_contact_number: input.contact_number,
+    });
+    if (!error) return;
+
+    const code = error.code;
+    const message = error.message;
+    if (code === '23505'
+      || message.includes('volunteer_registration_requests_email_unique')
+      || message.includes('duplicate key')) {
+      throw new Error('A volunteer registration already exists for this email.');
+    }
+    throw new Error('Volunteer registration could not be submitted.');
+  }
+
+  async hasPendingVolunteerSetup(): Promise<boolean> {
+    const { data, error } = await this.sb.auth.getUser();
+    if (error || !data.user) return false;
+    return data.user.app_metadata?.['setup_required'] === true
+      && data.user.app_metadata?.['setup_purpose'] === 'volunteer';
+  }
+
+  async setupPassword(password: string): Promise<void> {
+    if (!await this.hasPendingVolunteerSetup()) {
+      throw new Error('This account setup link is invalid or has expired.');
+    }
+
+    const { error } = await this.sb.auth.updateUser({ password });
+    if (error) throw error;
+
+    const { error: completeError } = await this.sb.functions.invoke('complete-volunteer-setup');
+    if (completeError) throw completeError;
   }
 
   async signOut(): Promise<void> {

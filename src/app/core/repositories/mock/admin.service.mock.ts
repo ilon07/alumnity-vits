@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { MockDatabase } from './mock-database.service';
 import { AdminService, AlumniSummary } from '../admin.service';
-import { AppUser, AuditLogEntry, EventDashboardStats, UserRole } from '../../models';
+import {
+  AppUser, AuditLogEntry, EventDashboardStats, UserRole, VolunteerRegistrationRequest,
+} from '../../models';
 import { RegistrationTrendPoint, BatchPoint, DepartmentPoint } from '../admin.service';
 import { DepartmentUserStats } from '../../department-user-stats';
 import { TotalAlumniGrowthPoint } from '../../total-alumni-growth-point';
@@ -158,5 +160,65 @@ export class MockAdminService extends AdminService {
 
   async totalAlumniGrowth(startDate?: string | null): Promise<TotalAlumniGrowthPoint[]> {
     return [];
+  }
+
+  async volunteerRequests(): Promise<VolunteerRegistrationRequest[]> {
+    await this.db.ensureLoaded();
+    this.requireAdmin();
+    return this.db.state().volunteerRequests
+      .filter((r) => r.status === 'pending')
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+  }
+
+  async volunteers(): Promise<AppUser[]> {
+    await this.db.ensureLoaded();
+    this.requireAdmin();
+    return this.db.state().users.filter((u) => u.role === 'volunteer');
+  }
+
+  async acceptVolunteerRequest(requestId: number): Promise<void> {
+    await this.db.ensureLoaded();
+    this.requireAdmin();
+    const request = this.db.state().volunteerRequests.find((r) => r.id === requestId);
+    if (!request || request.status !== 'pending') throw new Error('Request not found or already accepted.');
+    const now = new Date().toISOString();
+    const user: AppUser = {
+      id: 'u-volunteer-' + request.id,
+      first_name: request.first_name,
+      last_name: request.last_name,
+      email: request.email,
+      phone: request.contact_number,
+      department: 'CEIT',
+      program: 'BSIT',
+      batch: new Date().getFullYear(),
+      role: 'volunteer',
+      created_at: now,
+    };
+    this.db.update((s) => ({
+      ...s,
+      users: [...s.users, user],
+      passwords: { ...s.passwords, [user.id]: 'demo1234' },
+      volunteerRequests: s.volunteerRequests.map((r) =>
+        r.id === requestId
+          ? { ...r, status: 'accepted', accepted_at: now, accepted_by: s.currentUserId }
+          : r),
+    }));
+  }
+
+  async removeVolunteer(volunteerId: string): Promise<void> {
+    await this.db.ensureLoaded();
+    this.requireAdmin();
+    const volunteer = this.db.state().users.find(
+      (u) => u.id === volunteerId && u.role === 'volunteer',
+    );
+    if (!volunteer) throw new Error('Volunteer not found.');
+
+    this.db.update((s) => ({
+      ...s,
+      users: s.users.filter((u) => u.id !== volunteerId),
+      passwords: Object.fromEntries(
+        Object.entries(s.passwords).filter(([id]) => id !== volunteerId),
+      ),
+    }));
   }
 }

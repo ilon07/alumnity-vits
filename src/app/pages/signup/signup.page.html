@@ -3,7 +3,7 @@
   <div class="main signup-page">
     <a class="back" routerLink="/login">← Log in</a>
     <div class="eyebrow">Create account</div>
-    <h1 class="title">Join Alumnity!</h1>
+    <h1 class="title">Join VITS AlumnITy!</h1>
     <p class="sub">Your details fill in the registration forms for every event.</p>
 
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -105,6 +105,10 @@
       <button type="submit" class="btn primary full" [disabled]="busy()">
         {{ busy() ? 'Creating account…' : 'Create account' }}
       </button>
+      <div class="volunteer-registration">
+        <span>Want to help at alumni events?</span>
+        <a routerLink="/volunteer-registration">Volunteer Registration</a>
+      </div>
     </form>
   </div>
 </ion-content>

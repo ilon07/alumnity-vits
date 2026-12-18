@@ -1,7 +1,9 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { MockDatabase } from './mock-database.service';
 import { AuthService } from '../auth.service';
-import { AppUser, ProfileUpdate, SignInInput, SignUpInput } from '../../models';
+import {
+  AppUser, ProfileUpdate, SignInInput, SignUpInput, VolunteerRegistrationInput,
+} from '../../models';
 
 const DEV_PASSWORD = 'demo1234';
 
@@ -45,6 +47,39 @@ async signUp(input: SignUpInput): Promise<void> {
     currentUserId: user.id,
   }));
 }
+
+  async registerVolunteer(input: VolunteerRegistrationInput): Promise<void> {
+    await this.db.ensureLoaded();
+    const duplicate = this.db.state().volunteerRequests.some(
+      (r) => r.email.toLowerCase() === input.email.toLowerCase()
+        && r.status !== 'accepted',
+    );
+    if (duplicate) throw new Error('A pending request already exists for this email.');
+    const now = new Date().toISOString();
+    this.db.update((s) => ({
+      ...s,
+      volunteerRequests: [...s.volunteerRequests, {
+        id: s.nextVolunteerRequestId,
+        first_name: input.first_name,
+        last_name: input.last_name,
+        email: input.email,
+        contact_number: input.contact_number,
+        status: 'pending',
+        submitted_at: now,
+        accepted_at: null,
+        accepted_by: null,
+      }],
+      nextVolunteerRequestId: s.nextVolunteerRequestId + 1,
+    }));
+  }
+
+  async hasPendingVolunteerSetup(): Promise<boolean> {
+    return false;
+  }
+
+  async setupPassword(password: string): Promise<void> {
+    throw new Error('Account setup links are not available in mock mode.');
+  }
 
   async signOut(): Promise<void> {
     this.db.patch({ currentUserId: null });

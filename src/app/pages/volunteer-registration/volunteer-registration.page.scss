@@ -1,0 +1,13 @@
+.main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 9px 20px 26px;
+}
+
+.success-card {
+  padding: 24px;
+  text-align: center;
+
+  h2 { margin-top: 0; }
+  p { color: var(--muted); }
+}

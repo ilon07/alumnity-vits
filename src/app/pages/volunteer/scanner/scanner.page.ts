@@ -164,7 +164,7 @@ export class VolunteerScannerPage implements OnDestroy {
     if (!cleanCode) return;
 
     const attendee = this.attendees().find((a) => {
-      const formattedId = `PLV-${a.registration_id.toString().padStart(5, '0')}`;
+      const formattedId = `VITS-${a.registration_id.toString().padStart(5, '0')}`;
       return a.qr_token === code.trim() ||
              formattedId === cleanCode ||
              a.registration_id.toString() === cleanCode;

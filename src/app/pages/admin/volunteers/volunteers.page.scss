@@ -1,0 +1,148 @@
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .sub { margin-bottom: 0; }
+}
+
+.section {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  h2 { margin: 0; }
+}
+
+.notice.bad {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  color: var(--red);
+}
+
+.empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.data-table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: var(--paper);
+  border-top: 0;
+}
+
+.data-table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(36, 87, 166, 0.035);
+}
+
+.data-table .action-column {
+  width: 132px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pending-table th:nth-child(1),
+.pending-table td:nth-child(1) {
+  width: 22%;
+}
+
+.pending-table th:nth-child(2),
+.pending-table td:nth-child(2) {
+  width: 28%;
+}
+
+.pending-table th:nth-child(3),
+.pending-table td:nth-child(3) {
+  width: 18%;
+}
+
+.pending-table th:nth-child(4),
+.pending-table td:nth-child(4) {
+  width: 20%;
+}
+
+.pending-table th:nth-child(5),
+.pending-table td:nth-child(5) {
+  width: 132px;
+}
+
+.volunteer-table th:nth-child(1),
+.volunteer-table td:nth-child(1) {
+  width: 22%;
+}
+
+.volunteer-table th:nth-child(2),
+.volunteer-table td:nth-child(2) {
+  width: 32%;
+}
+
+.volunteer-table th:nth-child(3),
+.volunteer-table td:nth-child(3) {
+  width: 24%;
+}
+
+.volunteer-table th:nth-child(4),
+.volunteer-table td:nth-child(4) {
+  width: 132px;
+}
+
+.btn.remove {
+  background: #fff;
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+
+@media (max-width: 620px) {
+  .main { padding: 24px 16px; }
+}

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/guards/role.guard';
+import { volunteerSetupGuard } from './core/guards/volunteer-setup.guard';
 
 const shell = () => import('./components/shell.page').then((m) => m.ShellPage);
 const profile = () => import('./pages/shared/profile/profile.page').then((m) => m.ProfilePage);
@@ -9,6 +10,12 @@ export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage) },
   { path: 'signup', loadComponent: () => import('./pages/signup/signup.page').then((m) => m.SignUpPage) },
+  { path: 'volunteer-registration', loadComponent: () => import('./pages/volunteer-registration/volunteer-registration.page').then((m) => m.VolunteerRegistrationPage) },
+  {
+    path: 'setup-password',
+    loadComponent: () => import('./pages/setup-password/setup-password.page').then((m) => m.SetupPasswordPage),
+    canActivate: [volunteerSetupGuard],
+  },
   { path: 'account-created', loadComponent: () => import('./pages/account-created/account-created.page').then((m) => m.AccountCreatedPage) },
   {
     path: 'tabs', loadComponent: shell, data: { kind: 'attendee' }, canActivate: [roleGuard('alumni')],
@@ -44,6 +51,7 @@ export const routes: Routes = [
         { path: 'sync', loadComponent: syncStatus },
         { path: ':id', loadComponent: () => import('./pages/admin/attendees/attendee.page').then((m) => m.AttendeesPage) },
       ]},
+      { path: 'volunteers', loadComponent: () => import('./pages/admin/volunteers/volunteers.page').then((m) => m.VolunteersPage) },
       { path: 'profile', loadComponent: profile },
     ],
   },

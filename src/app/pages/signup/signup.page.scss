@@ -1,6 +1,17 @@
 /* signup.page.scss */
 .main { padding: 9px 20px 26px; max-width: 720px; margin: 0 auto; }
 
+.volunteer-registration {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 14px;
+
+  span { color: var(--muted); margin-right: 6px; }
+  a { color: var(--blue); font-weight: 700; }
+}
+
 .password-wrapper {
   position: relative;
   display: flex;

@@ -1,0 +1,62 @@
+<ion-content>
+  <div class="main volunteer-registration-page">
+    <a class="back" routerLink="/signup">← Alumni sign up</a>
+    <div class="eyebrow">Volunteer registration</div>
+    <h1 class="title">Join as a volunteer</h1>
+    <p class="sub">Submit your details for admin review. You will receive an account setup email after approval.</p>
+
+    @if (complete()) {
+      <div class="card success-card" role="status">
+        <h2>Request submitted</h2>
+        <p>Your volunteer registration is now pending. An administrator will review it before you receive your account setup email.</p>
+        <a class="btn primary full" routerLink="/login">Go to login</a>
+      </div>
+    } @else {
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="volunteer-first-name">First name</label>
+            <input id="volunteer-first-name" formControlName="first_name" autocomplete="given-name"
+                   maxlength="30" (input)="onNameInput($event, 'first_name')" />
+            @if (submitted() && form.controls.first_name.invalid) {
+              <div class="err">Letters and spaces only, up to 30 characters.</div>
+            }
+          </div>
+          <div class="field">
+            <label for="volunteer-last-name">Last name</label>
+            <input id="volunteer-last-name" formControlName="last_name" autocomplete="family-name"
+                   maxlength="30" (input)="onNameInput($event, 'last_name')" />
+            @if (submitted() && form.controls.last_name.invalid) {
+              <div class="err">Letters and spaces only, up to 30 characters.</div>
+            }
+          </div>
+          <div class="field span2">
+            <label for="volunteer-email">Email</label>
+            <input id="volunteer-email" type="email" formControlName="email" autocomplete="email"
+                   placeholder="Used for your account setup email" />
+            @if (submitted() && form.controls.email.invalid) {
+              <div class="err">Enter a valid email address.</div>
+            }
+          </div>
+          <div class="field span2">
+            <label for="volunteer-contact">Contact number</label>
+            <input id="volunteer-contact" type="tel" inputmode="numeric"
+                   formControlName="contact_number" autocomplete="tel" maxlength="11"
+                   placeholder="09XXXXXXXXX" (input)="onPhoneInput($event)" />
+            @if (submitted() && form.controls.contact_number.invalid) {
+              <div class="err">Enter 7 to 11 digits.</div>
+            }
+          </div>
+        </div>
+
+        @if (error()) {
+          <div class="err" role="alert">{{ error() }}</div>
+        }
+
+        <button type="submit" class="btn primary full" [disabled]="busy()">
+          {{ busy() ? 'Submitting…' : 'Submit volunteer registration' }}
+        </button>
+      </form>
+    }
+  </div>
+</ion-content>

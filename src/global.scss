@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Alumnity - PLV Alumni Event Management System — design tokens and shared UI
+   VITS AlumnITy - VITS Alumni Event Management System — design tokens and shared UI
    Ported from the HTML prototype's styles.css
 
    Contents
@@ -32,15 +32,16 @@
 @import '@fontsource/manrope/800.css';
 
 :root {
-  --navy:   #14284B;
-  --blue:   #2457A6;
+  --navy:   #1b1b1b;
+  --blue:   #190d74;
+  --orange: #f87907;
   --green:  #1F7A58;
-  --sky:    #DCE8F5;
-  --paper:  #F6F8FA;
-  --white:  #fff;
-  --muted:  #5B6D87;
-  --line:   #D6E0EC;
-  --yellow: #F2C94C;
+  --sky:    #eae8f8;
+  --paper:  #ffffff;
+  --white:  #ffffff;
+  --muted:  #5c5c5c;
+  --line:   #e0e0e6;
+  --yellow: #f87907;
   --red:    #C94343;
   --r:      9px;
 }
@@ -54,7 +55,7 @@
 }
 
 body {
-  background: #e9eef5;
+  background: #f5f5f7;
   color: var(--navy);
   font-size: 15px;
   line-height: 1.45;
@@ -407,7 +408,7 @@ ion-header ion-toolbar.plv-top {
 
 .event-cover {
   height: 94px;
-  background: var(--navy);
+  background: #190d74;
   color: #fff;
   display: flex;
   align-items: flex-start;
@@ -417,7 +418,7 @@ ion-header ion-toolbar.plv-top {
 }
 
 .event-cover:after {
-  content: 'PLV';
+  content: 'VITS';
   position: absolute;
   right: 5px;
   top: -20px;
@@ -426,7 +427,7 @@ ion-header ion-toolbar.plv-top {
 }
 
 .event-cover.green {
-  background: var(--green);
+  background: #f87907;
 }
 
 .event-cover.sky {
@@ -666,7 +667,7 @@ ion-header ion-toolbar.plv-top {
    ========================================================================== */
 
 ion-tab-bar {
-  --background: var(--navy);
+  --background: #190d74;
   --border: 0;
   border-radius: 18px 18px 0 0;
   padding-top: 6px;
@@ -674,7 +675,7 @@ ion-tab-bar {
 
 ion-tab-button {
   --color: #d7e2f3;
-  --color-selected: #fff;
+  --color-selected: #f87907;
   --padding-top: 2px;
   font-size: 10px;
   font-weight: 700;
@@ -690,7 +691,8 @@ ion-tab-button ion-icon {
 }
 
 ion-tab-button.tab-selected ion-icon {
-  background: var(--green);
+  background: #f87907;
+  color: #ffffff;
 }
 
 

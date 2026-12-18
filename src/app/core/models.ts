@@ -47,6 +47,27 @@ export type ProfileUpdate = Partial<
 >;
 
 export interface SignInInput { email: string; password: string; }
+
+export interface VolunteerRegistrationInput {
+  first_name: string;
+  last_name: string;
+  email: string;
+  contact_number: string;
+}
+
+export type VolunteerRequestStatus = 'pending' | 'accepted';
+
+export interface VolunteerRegistrationRequest {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  contact_number: string;
+  status: VolunteerRequestStatus;
+  submitted_at: string;
+  accepted_at: string | null;
+  accepted_by: string | null;
+}
 // ---------- Events ----------
 export interface EventItem {
   id: number;

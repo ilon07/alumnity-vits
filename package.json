@@ -31,6 +31,7 @@
     "@supabase/supabase-js": "^2.118.0",
     "html5-qrcode": "^2.3.8",
     "ionicons": "^7.4.0",
+    "qr-code-styling": "^1.9.2",
     "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.6.0",

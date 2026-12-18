@@ -1,0 +1,102 @@
+<ion-content>
+  <div class="main admin-page">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Organizer workspace</div>
+        <h1 class="title">Volunteer management</h1>
+        <p class="sub">Review pending registrations and view accepted volunteers.</p>
+      </div>
+      <button class="btn outline" type="button" (click)="load()" [disabled]="loading()">Refresh</button>
+    </div>
+
+    @if (error()) {
+      <div class="notice bad" role="alert">{{ error() }}</div>
+    }
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Pending requests</h2>
+        <span class="pill yellow">{{ requests().length }}</span>
+      </div>
+
+      @if (loading()) {
+        <div class="card empty">Loading volunteer requests…</div>
+      } @else if (requests().length === 0) {
+        <div class="card empty">No pending volunteer requests.</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table pending-table" aria-label="Pending volunteer requests">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Contact number</th>
+                <th>Submitted</th>
+                <th class="action-column">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (request of requests(); track request.id) {
+                <tr>
+                  <td><strong>{{ request.first_name }} {{ request.last_name }}</strong></td>
+                  <td>{{ request.email }}</td>
+                  <td>{{ request.contact_number }}</td>
+                  <td>{{ request.submitted_at | date:'medium' }}</td>
+                  <td class="action-column">
+                    <button class="btn success" type="button"
+                            [disabled]="acceptingId() !== null"
+                            (click)="accept(request)">
+                      {{ acceptingId() === request.id ? 'Accepting…' : 'Accept' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>Volunteer list</h2>
+        <span class="pill green">{{ volunteers().length }}</span>
+      </div>
+
+      @if (loading()) {
+        <div class="card empty">Loading volunteers…</div>
+      } @else if (volunteers().length === 0) {
+        <div class="card empty">No accepted volunteers yet.</div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table volunteer-table" aria-label="Accepted volunteers">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Contact number</th>
+                <th class="action-column">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (volunteer of volunteers(); track volunteer.id) {
+                <tr>
+                  <td><strong>{{ volunteer.first_name }} {{ volunteer.last_name }}</strong></td>
+                  <td>{{ volunteer.email }}</td>
+                  <td>{{ volunteer.phone }}</td>
+                  <td class="action-column">
+                    <button class="btn remove" type="button"
+                            [disabled]="removingId() !== null"
+                            (click)="remove(volunteer)">
+                      {{ removingId() === volunteer.id ? 'Removing…' : 'Remove' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</ion-content>

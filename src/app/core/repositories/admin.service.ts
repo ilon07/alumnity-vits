@@ -1,4 +1,6 @@
-import { AppUser, AuditLogEntry, EventDashboardStats, UserRole } from '../models';
+import {
+  AppUser, AuditLogEntry, EventDashboardStats, UserRole, VolunteerRegistrationRequest,
+} from '../models';
 import {DepartmentUserStats} from '../../core/department-user-stats';
 import { TotalAlumniGrowthPoint } from '../total-alumni-growth-point';
 
@@ -25,4 +27,8 @@ export abstract class AdminService {
   abstract userCountsByDepartment(startDate?: string | null): Promise<DepartmentUserStats[]>;
   abstract refreshAnalytics(): Promise<void>;
   abstract totalAlumniGrowth(startDate?: string | null): Promise<TotalAlumniGrowthPoint[]>;
+  abstract volunteerRequests(): Promise<VolunteerRegistrationRequest[]>;
+  abstract volunteers(): Promise<AppUser[]>;
+  abstract acceptVolunteerRequest(requestId: number): Promise<void>;
+  abstract removeVolunteer(volunteerId: string): Promise<void>;
 }

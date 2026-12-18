@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { StorageService } from '../../storage.service';
 import {
   AppUser, AuditLogEntry, Attendee, CheckInLogEntry, EventItem,
-  PendingCheckIn, Registration,
+  PendingCheckIn, Registration, VolunteerRegistrationRequest,
 } from '../../models';
 
 const KEY = 'plv.mock.v1';
@@ -19,6 +19,8 @@ interface MockState {
   auditLog: AuditLogEntry[];
   nextRegistrationId: number;
   nextEventId: number;
+  volunteerRequests: VolunteerRegistrationRequest[];
+  nextVolunteerRequestId: number;
 }
 
 function seed(): MockState {
@@ -74,6 +76,7 @@ function seed(): MockState {
     users, events, registrations,
     attendeeCache: {}, checkInQueue: [], checkInLog: [], auditLog: [],
     nextRegistrationId: 3, nextEventId: 4,
+    volunteerRequests: [], nextVolunteerRequestId: 1,
   };
 }
 
@@ -93,7 +96,15 @@ export class MockDatabase {
   async ensureLoaded(): Promise<void> {
     if (this.loaded) return;
     const saved = await this.storage.get<MockState>(KEY);
-    if (saved) this.state.set(saved);
+    if (saved) {
+      const defaults = seed();
+      this.state.set({
+        ...defaults,
+        ...saved,
+        volunteerRequests: saved.volunteerRequests ?? [],
+        nextVolunteerRequestId: saved.nextVolunteerRequestId ?? 1,
+      });
+    }
     this.loaded = true;
   }
 

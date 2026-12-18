@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { AppUser, AuditLogEntry, EventDashboardStats, UserRole } from '../../models';
+import {
+  AppUser, AuditLogEntry, EventDashboardStats, UserRole, VolunteerRegistrationRequest,
+} from '../../models';
 import { AdminService, AlumniSummary } from '../admin.service';
 import { RegistrationTrendPoint, BatchPoint, DepartmentPoint } from '../admin.service';
 import { SUPABASE_CLIENT } from '../../supabase-client'
@@ -70,5 +72,51 @@ export class SupabaseAdminService extends AdminService {
 
   async totalAlumniGrowth(startDate?: string | null): Promise<TotalAlumniGrowthPoint[]> {
    return this.unwrap(await this.sb.rpc('get_total_alumni_growth', { p_start_date: startDate ?? null }));
+  }
+
+  async volunteerRequests(): Promise<VolunteerRegistrationRequest[]> {
+    return this.unwrap(await this.sb.rpc('admin_list_volunteer_requests'));
+  }
+
+  async volunteers(): Promise<AppUser[]> {
+    return this.unwrap(await this.sb.rpc('admin_list_volunteers'));
+  }
+
+  async acceptVolunteerRequest(requestId: number): Promise<void> {
+    const { error } = await this.sb.functions.invoke('accept-volunteer', {
+      body: { request_id: requestId },
+    });
+    if (!error) return;
+
+    let message = 'Volunteer request could not be accepted.';
+    const context = (error as Error & { context?: Response }).context;
+    if (context instanceof Response) {
+      try {
+        const body = await context.clone().json() as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        // Keep the generic message when the response is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+
+  async removeVolunteer(volunteerId: string): Promise<void> {
+    const { error } = await this.sb.functions.invoke('remove-volunteer', {
+      body: { volunteer_id: volunteerId },
+    });
+    if (!error) return;
+
+    let message = error.message;
+    const context = (error as Error & { context?: Response }).context;
+    if (context instanceof Response) {
+      try {
+        const body = await context.clone().json() as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        // Keep the original FunctionsHttpError message if the response is not JSON.
+      }
+    }
+    throw new Error(message);
   }
 }

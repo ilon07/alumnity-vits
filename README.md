@@ -1,8 +1,8 @@
 # ALUMNITY: An Alumni Registration and Check-In App
 
-**PLV Alumni Event Management System** — an Ionic 8 + Angular 19 + Capacitor 7 web and Android application backed by Supabase (PostgreSQL 17, Auth, Row Level Security, SQL functions, and an analytical star schema).
+**VITS Alumni Event Management System** — an Ionic 8 + Angular 19 + Capacitor 7 web and Android application backed by Supabase (PostgreSQL 17, Auth, Row Level Security, SQL functions, and an analytical star schema).
 
-Alumnity streamlines the end-to-end alumni event loop: **sign up once**, **register with one tap**, **receive a QR ticket**, **check in at the door (online or offline)**, and **track registrations, attendance, revenue, and alumni trends** on an admin dashboard.
+VITS AlumnITy streamlines the end-to-end alumni event loop: **sign up once**, **register with one tap**, **receive a QR ticket**, **check in at the door (online or offline)**, and **track registrations, attendance, revenue, and alumni trends** on an admin dashboard.
 
 ---
 

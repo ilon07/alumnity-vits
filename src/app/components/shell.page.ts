@@ -6,7 +6,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   gridOutline, ticketOutline, personOutline, albumsOutline,
-  listOutline, cloudUploadOutline,
+  listOutline, cloudUploadOutline, peopleOutline,
 } from 'ionicons/icons';
 import { AuthService } from '../core/repositories/auth.service';
 import { CheckInService } from '../core/repositories/checkin.service';
@@ -23,6 +23,7 @@ const ADMIN: TabDef[] = [
   { tab: 'dashboard', label: 'Dashboard', icon: 'grid-outline' },
   { tab: 'events', label: 'Events', icon: 'albums-outline' },
   { tab: 'attendees', label: 'Attendees', icon: 'list-outline' },
+  { tab: 'volunteers', label: 'Volunteers', icon: 'people-outline' },
 ];
 const VOLUNTEER: TabDef[] = [
   { tab: 'events', label: 'Events', icon: 'albums-outline' },
@@ -41,7 +42,7 @@ const VOLUNTEER: TabDef[] = [
           <div class="top">
             <a class="brand" [routerLink]="homeRoute()">
               <img class="brand-logo" src="assets/logo.jpg" alt="" />
-              <span>Alumnity<br /><span class="brand-sub">PLV Alumni Event Management System</span></span>
+              <span>VITS AlumnITy<br /><span class="brand-sub">VITS Alumni Event Management System</span></span>
             </a>
             <a class="avatar" [routerLink]="profileRoute()" aria-label="Profile">{{ initials() }}</a>
           </div>
@@ -130,6 +131,6 @@ export class ShellPage {
     : '/tabs/profile');
 
   constructor() {
-    addIcons({ gridOutline, ticketOutline, personOutline, albumsOutline, listOutline, cloudUploadOutline });
+    addIcons({ gridOutline, ticketOutline, personOutline, albumsOutline, listOutline, cloudUploadOutline, peopleOutline });
   }
 }

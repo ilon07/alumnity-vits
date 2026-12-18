@@ -1,8 +1,7 @@
-// ticket.page.ts
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonContent, ToastController } from '@ionic/angular/standalone';
-import QRCode from 'qrcode';
+import { IonContent } from '@ionic/angular/standalone';
+import QRCodeStyling from 'qr-code-styling';
 import { AuthService } from '../../../core/repositories/auth.service';
 import { RegistrationsService } from '../../../core/repositories/registrations.service';
 import { MyTicket } from '../../../core/models';
@@ -18,13 +17,17 @@ import { DateLabelPipe, TimeLabelPipe, FeeLabelPipe } from '../../../shared/pipe
 export class TicketPage {
   auth = inject(AuthService);
   private registrations = inject(RegistrationsService);
-  private toastCtrl = inject(ToastController);
+  private destroyRef = inject(DestroyRef);
   private ticketId = Number(inject(ActivatedRoute).snapshot.paramMap.get('ticketId'));
+  private qrObjectUrl: string | null = null;
 
   ticket = signal<MyTicket | null>(null);
   qr = signal('');
 
-  constructor() { void this.load(); }
+  constructor() {
+    this.destroyRef.onDestroy(() => this.revokeQrUrl());
+    void this.load();
+  }
 
   private async load() {
     if (!this.ticketId || Number.isNaN(this.ticketId)) return;
@@ -32,10 +35,70 @@ export class TicketPage {
     const t = tickets.find((x) => x.id === this.ticketId) ?? null;
     this.ticket.set(t);
     if (t) {
-      const url = await QRCode.toDataURL(t.qr_token, {
-        width: 400, margin: 1, color: { dark: '#14284B', light: '#FFFFFF' },
+      const qrCode = new QRCodeStyling({
+        width: 1200,
+        height: 1200,
+        data: t.qr_token,
+        image: 'assets/qr-logo.jpg',
+        margin: 10,
+        qrOptions: {
+          errorCorrectionLevel: 'H',
+        },
+        dotsOptions: {
+          type: 'extra-rounded',
+          gradient: {
+            type: 'radial',
+            colorStops: [
+              { offset: 0, color: '#f87907' },
+              { offset: 1, color: '#b25a0b' },
+            ],
+          },
+        },
+        cornersSquareOptions: {
+          type: 'extra-rounded',
+          gradient: {
+            type: 'radial',
+            colorStops: [
+              { offset: 0, color: '#f87907' },
+              { offset: 1, color: '#b25a0b' },
+            ],
+          },
+        },
+        cornersDotOptions: {
+          type: 'dot',
+          gradient: {
+            type: 'radial',
+            colorStops: [
+              { offset: 0, color: '#f87907' },
+              { offset: 1, color: '#b25a0b' },
+            ],
+          },
+        },
+        imageOptions: {
+          imageSize: 1,
+          hideBackgroundDots: true,
+          margin: 3,
+        },
+        backgroundOptions: {
+          color: '#FFFFFF',
+        },
       });
-      this.qr.set(url);
+
+      const rawData = await qrCode.getRawData('png');
+      if (!(rawData instanceof Blob)) {
+        throw new Error('QR code generation did not return a PNG image.');
+      }
+
+      this.revokeQrUrl();
+      this.qrObjectUrl = URL.createObjectURL(rawData);
+      this.qr.set(this.qrObjectUrl);
+    }
+  }
+
+  private revokeQrUrl() {
+    if (this.qrObjectUrl) {
+      URL.revokeObjectURL(this.qrObjectUrl);
+      this.qrObjectUrl = null;
     }
   }
 

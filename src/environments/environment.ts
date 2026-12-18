@@ -2,6 +2,6 @@
 export const environment = {
   production: true,
   useMock: false,
-  supabaseUrl: 'https://czbgcseyleqpxylypvpd.supabase.co',
-  supabaseAnonKey: 'sb_publishable_qqHq9E_ey7GTGjml1UWQDQ_xiCPFHUf',
+  supabaseUrl: 'https://svbnypfslasonqxktrgl.supabase.co',
+  supabaseAnonKey: 'sb_publishable_z79kHj8lcCB1S3u6Ujn0sg_1YKyD5gP',
 };
