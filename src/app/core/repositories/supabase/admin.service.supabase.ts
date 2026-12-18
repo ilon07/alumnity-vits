@@ -107,6 +107,10 @@ export class SupabaseAdminService extends AdminService {
       request: 'This volunteer request is no longer pending.',
       profile: 'The volunteer profile could not be loaded.',
       invite: 'The account invitation email could not be sent.',
+      invite_email: 'The volunteer email address is invalid.',
+      invite_redirect: 'The account setup link is not allowed by Supabase Auth.',
+      invite_smtp: 'The email service is temporarily unavailable. Please retry.',
+      invite_rate_limit: 'Too many invitation emails were sent. Please wait and retry.',
       account_setup: 'The volunteer account setup could not be completed.',
       unknown: message,
     };

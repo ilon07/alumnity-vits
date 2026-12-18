@@ -18,13 +18,23 @@ class AcceptanceError extends Error {
 
 function redirectOrigin(req: Request): string {
   const originHeader = req.headers.get('Origin');
-  const configured = [
-    Deno.env.get('SITE_URL'),
-    Deno.env.get('APP_URL'),
-    Deno.env.get('ALLOWED_ORIGINS'),
-  ].filter(Boolean).join(',').split(',').map((value) => value.trim()).filter(Boolean);
+  const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .map(validateOrigin);
 
-  const raw = originHeader ?? configured[0];
+  if (originHeader) {
+    const browserOrigin = validateOrigin(originHeader);
+    if (allowedOrigins.length > 0 && !allowedOrigins.includes(browserOrigin)) {
+      throw new Error('Origin mismatch.');
+    }
+    return browserOrigin;
+  }
+
+  const raw = Deno.env.get('SITE_URL')
+    ?? Deno.env.get('APP_URL')
+    ?? allowedOrigins[0];
   if (!raw) throw new Error('App origin unavailable.');
   return validateOrigin(raw);
 }
@@ -71,6 +81,32 @@ function emailAlreadyExists(error: { code?: string; message?: string }): boolean
   return error.code === 'email_exists'
     || message.includes('already been registered')
     || message.includes('already exists');
+}
+
+function inviteFailureStage(error: {
+  code?: string;
+  status?: number;
+  message?: string;
+}): string {
+  const code = error.code?.toLowerCase() ?? '';
+  const message = error.message?.toLowerCase() ?? '';
+  if (code === 'email_address_invalid') return 'invite_email';
+  if (code === 'email_address_not_authorized') return 'invite_email';
+  if (code === 'over_email_send_rate_limit') return 'invite_rate_limit';
+  if (code === 'email_provider_disabled'
+    || code === 'unexpected_failure'
+    || (error.status ?? 0) >= 500
+    || message.includes('smtp')
+    || message.includes('sending invite')) {
+    return 'invite_smtp';
+  }
+  if (code === 'validation_failed'
+    || code === 'bad_request'
+    || code === 'bad_json') {
+    return 'invite_redirect';
+  }
+  if (message.includes('redirect') || message.includes('url')) return 'invite_redirect';
+  return 'invite';
 }
 
 function authUserMissing(error: { code?: string; status?: number; message?: string }): boolean {
@@ -354,8 +390,10 @@ Deno.serve(async (req) => {
     if (publicProfile) {
       await acceptExistingAccount(admin, request, authData.user.id, redirectTo);
     } else {
-      const { data: inviteData, error: inviteError } =
-        await admin.auth.admin.inviteUserByEmail(request.email, {
+      let inviteData: { user: { id: string } | null } | null = null;
+      let inviteError;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const result = await admin.auth.admin.inviteUserByEmail(request.email, {
           data: {
             first_name: request.first_name,
             last_name: request.last_name,
@@ -363,13 +401,22 @@ Deno.serve(async (req) => {
           },
           redirectTo,
         });
+        inviteData = result.data;
+        inviteError = result.error;
+        if (!inviteError || (inviteError.status ?? 0) < 500 || attempt === 1) break;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
 
       if (inviteError) {
         if (!emailAlreadyExists(inviteError)) {
-          throw new AcceptanceError('Invite failed.', 'invite', inviteError);
+          throw new AcceptanceError(
+            'Invite failed.',
+            inviteFailureStage(inviteError),
+            inviteError,
+          );
         }
         await acceptExistingAccount(admin, request, authData.user.id, redirectTo);
-      } else if (inviteData.user) {
+      } else if (inviteData?.user) {
         try {
           await ensureVolunteerProfile(admin, request, inviteData.user.id);
           await setVolunteerRole(admin, inviteData.user.id);
