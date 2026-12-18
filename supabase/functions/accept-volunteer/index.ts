@@ -6,36 +6,51 @@ import {
 const GENERIC_ERROR = 'Volunteer request could not be accepted.';
 type SupabaseAdmin = SupabaseClient<any, any, any>;
 
-function appOrigin(req: Request): string {
-  const configured = Deno.env.get('SITE_URL') ?? Deno.env.get('APP_URL');
-  const originHeader = req.headers.get('Origin');
-  const raw = configured ?? originHeader;
-  if (!raw) throw new Error('App origin unavailable.');
+class AcceptanceError extends Error {
+  constructor(
+    message: string,
+    readonly stage: string,
+    readonly originalCause?: unknown,
+  ) {
+    super(message);
+  }
+}
 
+function redirectOrigin(req: Request): string {
+  const originHeader = req.headers.get('Origin');
+  const configured = [
+    Deno.env.get('SITE_URL'),
+    Deno.env.get('APP_URL'),
+    Deno.env.get('ALLOWED_ORIGINS'),
+  ].filter(Boolean).join(',').split(',').map((value) => value.trim()).filter(Boolean);
+
+  const raw = originHeader ?? configured[0];
+  if (!raw) throw new Error('App origin unavailable.');
+  return validateOrigin(raw);
+}
+
+function validateOrigin(raw: string): string {
   const url = new URL(raw);
   const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocal)) {
     throw new Error('Unsafe app origin.');
   }
-
-  if (configured && originHeader && url.origin !== originHeader) {
-    throw new Error('Origin mismatch.');
-  }
   return url.origin;
 }
 
-function corsHeaders(origin: string): HeadersInit {
+function corsHeaders(): HeadersInit {
   return {
-    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
   };
 }
 
 function logFailure(error: unknown, requestId?: number) {
+  const stage = error instanceof AcceptanceError ? error.stage : 'unknown';
   console.error('Volunteer acceptance failed', {
     name: error instanceof Error ? error.name : 'UnknownError',
+    stage,
     code: typeof error === 'object' && error !== null && 'code' in error
       ? String(error.code)
       : undefined,
@@ -44,6 +59,11 @@ function logFailure(error: unknown, requestId?: number) {
       : undefined,
     requestId,
   });
+}
+
+function safeErrorCode(error: unknown): string {
+  if (error instanceof AcceptanceError) return error.stage;
+  return 'unknown';
 }
 
 function emailAlreadyExists(error: { code?: string; message?: string }): boolean {
@@ -61,11 +81,12 @@ function authUserMissing(error: { code?: string; status?: number; message?: stri
 }
 
 async function findAuthUserByEmail(admin: SupabaseAdmin, email: string) {
+  const normalizedEmail = email.toLowerCase();
   let page = 1;
   while (page <= 20) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw error;
-    const user = data.users.find((item) => item.email?.toLowerCase() === email);
+    const user = data.users.find((item) => item.email?.toLowerCase() === normalizedEmail);
     if (user) return user;
     if (!data.nextPage) break;
     page = data.nextPage;
@@ -77,7 +98,6 @@ async function markRequestAccepted(
   admin: SupabaseAdmin,
   requestId: number,
   adminId: string,
-  volunteerUserId: string,
 ) {
   const { data, error } = await admin
     .from('volunteer_registration_requests')
@@ -85,7 +105,6 @@ async function markRequestAccepted(
       status: 'accepted',
       accepted_at: new Date().toISOString(),
       accepted_by: adminId,
-      volunteer_user_id: volunteerUserId,
     })
     .eq('id', requestId)
     .eq('status', 'pending')
@@ -93,6 +112,23 @@ async function markRequestAccepted(
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new Error('Request was not pending.');
+}
+
+async function linkVolunteerUser(
+  admin: SupabaseAdmin,
+  requestId: number,
+  volunteerUserId: string,
+) {
+  const { error } = await admin
+    .from('volunteer_registration_requests')
+    .update({ volunteer_user_id: volunteerUserId })
+    .eq('id', requestId)
+    .eq('status', 'accepted');
+  if (!error) return;
+
+  const message = error.message?.toLowerCase() ?? '';
+  if (message.includes('volunteer_user_id') && message.includes('column')) return;
+  throw error;
 }
 
 async function setVolunteerRole(
@@ -107,6 +143,32 @@ async function setVolunteerRole(
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new Error('Volunteer profile not found.');
+}
+
+async function ensureVolunteerProfile(
+  admin: SupabaseAdmin,
+  request: {
+    email: string;
+    first_name: string;
+    last_name: string;
+    contact_number: string;
+  },
+  userId: string,
+) {
+  const { error } = await admin
+    .from('users')
+    .upsert({
+      id: userId,
+      first_name: request.first_name,
+      last_name: request.last_name,
+      email: request.email,
+      phone: request.contact_number,
+      department: '',
+      program: '',
+      batch: 0,
+      role: 'alumni',
+    }, { onConflict: 'id' });
+  if (error) throw error;
 }
 
 async function setSetupClaim(
@@ -193,21 +255,22 @@ async function acceptExistingAccount(
   );
   if (recoveryError) throw recoveryError;
 
-  await markRequestAccepted(admin, request.id, adminId, userId);
+  await markRequestAccepted(admin, request.id, adminId);
+  await linkVolunteerUser(admin, request.id, userId);
 }
 
 Deno.serve(async (req) => {
   let origin = '';
   try {
-    origin = appOrigin(req);
+    origin = redirectOrigin(req);
   } catch {
     return new Response(JSON.stringify({ error: GENERIC_ERROR }), {
       status: 403,
-      headers: { ...corsHeaders('null'), 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
     });
   }
 
-  const headers = corsHeaders(origin);
+  const headers = corsHeaders();
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers });
   }
@@ -224,7 +287,7 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-      throw new Error('Function configuration unavailable.');
+      throw new AcceptanceError('Function configuration unavailable.', 'configuration');
     }
 
     const authorization = req.headers.get('Authorization');
@@ -240,7 +303,9 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: authData, error: authError } = await caller.auth.getUser(token);
-    if (authError || !authData.user) throw new Error('Invalid admin session.');
+    if (authError || !authData.user) {
+      throw new AcceptanceError('Invalid admin session.', 'authentication', authError);
+    }
 
     const admin = createClient(supabaseUrl, serviceRoleKey);
     const { data: profile, error: profileError } = await admin
@@ -248,12 +313,14 @@ Deno.serve(async (req) => {
       .select('role')
       .eq('id', authData.user.id)
       .single();
-    if (profileError || profile?.role !== 'admin') throw new Error('Not an admin.');
+    if (profileError || profile?.role !== 'admin') {
+      throw new AcceptanceError('Not an admin.', 'authorization', profileError);
+    }
 
     const body = await req.json() as { request_id?: number };
     requestId = body.request_id;
     if (!Number.isSafeInteger(requestId) || (requestId ?? 0) <= 0) {
-      throw new Error('Invalid request ID.');
+      throw new AcceptanceError('Invalid request ID.', 'request');
     }
 
     const { data: request, error: requestError } = await admin
@@ -261,14 +328,18 @@ Deno.serve(async (req) => {
       .select('*')
       .eq('id', requestId)
       .maybeSingle();
-    if (requestError || !request) throw new Error('Request not found.');
+    if (requestError || !request) {
+      throw new AcceptanceError('Request not found.', 'request', requestError);
+    }
     if (request.status === 'accepted') {
       return new Response(JSON.stringify({ accepted: true }), {
         status: 200,
         headers: { ...headers, 'Content-Type': 'application/json' },
       });
     }
-    if (request.status !== 'pending') throw new Error('Request is not pending.');
+    if (request.status !== 'pending') {
+      throw new AcceptanceError('Request is not pending.', 'request');
+    }
 
     const redirectTo = new URL('/setup-password', origin).toString();
     const { data: publicProfile, error: publicProfileError } = await admin
@@ -276,7 +347,9 @@ Deno.serve(async (req) => {
       .select('id, role')
       .eq('email', request.email)
       .maybeSingle();
-    if (publicProfileError) throw publicProfileError;
+    if (publicProfileError) {
+      throw new AcceptanceError('Profile lookup failed.', 'profile', publicProfileError);
+    }
 
     if (publicProfile) {
       await acceptExistingAccount(admin, request, authData.user.id, redirectTo);
@@ -292,21 +365,20 @@ Deno.serve(async (req) => {
         });
 
       if (inviteError) {
-        if (!emailAlreadyExists(inviteError)) throw inviteError;
+        if (!emailAlreadyExists(inviteError)) {
+          throw new AcceptanceError('Invite failed.', 'invite', inviteError);
+        }
         await acceptExistingAccount(admin, request, authData.user.id, redirectTo);
       } else if (inviteData.user) {
         try {
+          await ensureVolunteerProfile(admin, request, inviteData.user.id);
           await setVolunteerRole(admin, inviteData.user.id);
           await setSetupClaim(admin, inviteData.user.id);
-          await markRequestAccepted(
-            admin,
-            request.id,
-            authData.user.id,
-            inviteData.user.id,
-          );
+          await markRequestAccepted(admin, request.id, authData.user.id);
+          await linkVolunteerUser(admin, request.id, inviteData.user.id);
         } catch (error) {
           await deleteNewAuthUser(admin, inviteData.user.id);
-          throw error;
+          throw new AcceptanceError('New account setup failed.', 'account_setup', error);
         }
       } else {
         throw new Error('Invite account unavailable.');
@@ -319,7 +391,10 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     logFailure(error, requestId);
-    return new Response(JSON.stringify({ error: GENERIC_ERROR }), {
+    return new Response(JSON.stringify({
+      error: GENERIC_ERROR,
+      code: safeErrorCode(error),
+    }), {
       status: 400,
       headers: { ...headers, 'Content-Type': 'application/json' },
     });

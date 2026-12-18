@@ -89,16 +89,28 @@ export class SupabaseAdminService extends AdminService {
     if (!error) return;
 
     let message = 'Volunteer request could not be accepted.';
+    let code = 'unknown';
     const context = (error as Error & { context?: Response }).context;
     if (context instanceof Response) {
       try {
-        const body = await context.clone().json() as { error?: string };
+        const body = await context.clone().json() as { error?: string; code?: string };
         if (body.error) message = body.error;
+        if (body.code) code = body.code;
       } catch {
         // Keep the generic message when the response is not JSON.
       }
     }
-    throw new Error(message);
+    const safeMessages: Record<string, string> = {
+      authentication: 'Your admin session expired. Sign in again.',
+      authorization: 'Your account is not authorized to accept volunteers.',
+      configuration: 'Volunteer acceptance is not configured.',
+      request: 'This volunteer request is no longer pending.',
+      profile: 'The volunteer profile could not be loaded.',
+      invite: 'The account invitation email could not be sent.',
+      account_setup: 'The volunteer account setup could not be completed.',
+      unknown: message,
+    };
+    throw new Error(safeMessages[code] ?? message);
   }
 
   async removeVolunteer(volunteerId: string): Promise<void> {

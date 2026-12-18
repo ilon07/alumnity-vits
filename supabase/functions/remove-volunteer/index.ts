@@ -8,29 +8,11 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type SupabaseAdmin = SupabaseClient<any, any, any>;
 
-function appOrigin(req: Request): string {
-  const configured = Deno.env.get('SITE_URL') ?? Deno.env.get('APP_URL');
-  const originHeader = req.headers.get('Origin');
-  const raw = configured ?? originHeader;
-  if (!raw) throw new Error('App origin unavailable.');
-
-  const url = new URL(raw);
-  const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocal)) {
-    throw new Error('Unsafe app origin.');
-  }
-  if (configured && originHeader && url.origin !== originHeader) {
-    throw new Error('Origin mismatch.');
-  }
-  return url.origin;
-}
-
-function corsHeaders(origin: string): HeadersInit {
+function corsHeaders(): HeadersInit {
   return {
-    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
   };
 }
 
@@ -93,17 +75,7 @@ async function markRequestRemoved(
 }
 
 Deno.serve(async (req) => {
-  let origin = '';
-  try {
-    origin = appOrigin(req);
-  } catch {
-    return new Response(JSON.stringify({ error: GENERIC_ERROR }), {
-      status: 403,
-      headers: { ...corsHeaders('null'), 'Content-Type': 'application/json' },
-    });
-  }
-
-  const headers = corsHeaders(origin);
+  const headers = corsHeaders();
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers });
   }
