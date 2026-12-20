@@ -34,14 +34,14 @@
 :root {
   --navy:   #1b1b1b;
   --blue:   #190d74;
-  --orange: #f87907;
+  --orange: #d66602;
   --green:  #1F7A58;
   --sky:    #eae8f8;
   --paper:  #ffffff;
   --white:  #ffffff;
   --muted:  #5c5c5c;
   --line:   #e0e0e6;
-  --yellow: #f87907;
+  --yellow: #d66602;
   --red:    #C94343;
   --r:      9px;
 }
@@ -427,7 +427,7 @@ ion-header ion-toolbar.plv-top {
 }
 
 .event-cover.green {
-  background: #f87907;
+  background: #d66602;
 }
 
 .event-cover.sky {
@@ -675,7 +675,7 @@ ion-tab-bar {
 
 ion-tab-button {
   --color: #d7e2f3;
-  --color-selected: #f87907;
+  --color-selected: #d66602;
   --padding-top: 2px;
   font-size: 10px;
   font-weight: 700;
@@ -691,7 +691,7 @@ ion-tab-button ion-icon {
 }
 
 ion-tab-button.tab-selected ion-icon {
-  background: #f87907;
+  background: #d66602;
   color: #ffffff;
 }
 

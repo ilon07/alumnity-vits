@@ -1,11 +1,11 @@
 /* Login page — scoped to LoginPage */
 
 ion-content.login-content {
-  --background: var(--navy);
+  --background: #0c0161;
 }
 
 .login-screen {
-  background: var(--navy);
+  background: #0c0161;
   min-height: 100%;
   padding: 0 0 28px;
   color: #fff;
@@ -13,29 +13,6 @@ ion-content.login-content {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-/* Decorative background shapes */
-.login-screen:before,
-.login-screen:after {
-  content: "";
-  position: absolute;
-  width: 230px;
-  height: 230px;
-  border-radius: 42%;
-  background: #2457A6;
-  opacity: .18;
-  transform: rotate(28deg);
-}
-
-.login-screen:before {
-  top: -100px;
-  left: -95px;
-}
-
-.login-screen:after {
-  top: 45px;
-  right: -145px;
 }
 
 /* Brand block */

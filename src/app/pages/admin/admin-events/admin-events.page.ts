@@ -46,6 +46,7 @@ export class AdminEventsPage {
   events = signal<EventItem[]>([]);
   stats = signal<EventDashboardStats[]>([]);
   loading = signal(true);
+  removingId = signal<number | null>(null);
 
   // filter + sort state
   query = signal('');
@@ -188,6 +189,31 @@ export class AdminEventsPage {
       await this.toast('Event finalized; moved to past events.');
       await this.load();
     } catch (err) { await this.toast((err as Error).message); }
+  }
+
+  async remove(e: EventItem) {
+    const alert = await this.alertCtrl.create({
+      header: 'Remove event?',
+      message: `Remove "${e.name}"? This action cannot be undone.`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Remove', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') return;
+
+    this.removingId.set(e.id);
+    try {
+      await this.eventsService.remove(e.id);
+      await this.load();
+      await this.toast('Event removed.');
+    } catch (err) {
+      await this.toast((err as Error).message);
+    } finally {
+      this.removingId.set(null);
+    }
   }
 
   private async toast(message: string) {

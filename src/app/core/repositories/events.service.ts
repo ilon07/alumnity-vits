@@ -10,4 +10,5 @@ export abstract class EventsService {
   abstract close(id: number): Promise<EventItem>;
   abstract reopen(id: number): Promise<EventItem>;
   abstract finalize(id: number): Promise<EventItem>;         // cancel no-shows + close
+  abstract remove(id: number): Promise<void>;
 }

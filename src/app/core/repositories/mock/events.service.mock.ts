@@ -110,4 +110,28 @@ export class MockEventsService extends EventsService {
     }));
     return this.get(id);
   }
+
+  async remove(id: number): Promise<void> {
+    await this.db.ensureLoaded();
+    const exists = this.db.state().events.some((e) => e.id === id);
+    if (!exists) throw new Error('Event not found.');
+    const registrationIds = new Set(
+      this.db.state().registrations
+        .filter((r) => r.event_id === id)
+        .map((r) => r.id),
+    );
+
+    this.db.update((s) => {
+      const attendeeCache = { ...s.attendeeCache };
+      delete attendeeCache[id];
+      return {
+        ...s,
+        events: s.events.filter((e) => e.id !== id),
+        registrations: s.registrations.filter((r) => r.event_id !== id),
+        checkInQueue: s.checkInQueue.filter((entry) => !registrationIds.has(entry.registration_id)),
+        checkInLog: s.checkInLog.filter((entry) => entry.event_id !== id),
+        attendeeCache,
+      };
+    });
+  }
 }

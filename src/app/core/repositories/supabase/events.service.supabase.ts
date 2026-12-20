@@ -70,4 +70,8 @@ export class SupabaseEventsService extends EventsService {
     this.unwrap(await this.sb.rpc('finalize_event', { p_event_id: id }));
     return this.get(id);
   }
+
+  async remove(id: number): Promise<void> {
+    this.unwrap(await this.sb.from('events').delete().eq('id', id));
+  }
 }

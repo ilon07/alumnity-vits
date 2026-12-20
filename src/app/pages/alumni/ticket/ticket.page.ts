@@ -49,7 +49,7 @@ export class TicketPage {
           gradient: {
             type: 'radial',
             colorStops: [
-              { offset: 0, color: '#f87907' },
+              { offset: 0, color: '#d66602' },
               { offset: 1, color: '#b25a0b' },
             ],
           },
@@ -59,7 +59,7 @@ export class TicketPage {
           gradient: {
             type: 'radial',
             colorStops: [
-              { offset: 0, color: '#f87907' },
+              { offset: 0, color: '#d66602' },
               { offset: 1, color: '#b25a0b' },
             ],
           },
@@ -69,7 +69,7 @@ export class TicketPage {
           gradient: {
             type: 'radial',
             colorStops: [
-              { offset: 0, color: '#f87907' },
+              { offset: 0, color: '#d66602' },
               { offset: 1, color: '#b25a0b' },
             ],
           },

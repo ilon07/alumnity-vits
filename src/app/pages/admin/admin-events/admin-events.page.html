@@ -74,6 +74,10 @@
             @if (r.finalize) {
               <button class="btn yellow full" (click)="finalize(r.event)">Finalize event</button>
             }
+            <button class="btn remove full" (click)="remove(r.event)"
+                    [disabled]="removingId() === r.event.id">
+              {{ removingId() === r.event.id ? 'Removing…' : 'Remove event' }}
+            </button>
           </div>
         </div>
       } @empty {
