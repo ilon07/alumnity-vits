@@ -19,8 +19,27 @@ interface MockState {
   auditLog: AuditLogEntry[];
   nextRegistrationId: number;
   nextEventId: number;
+  teams: MockTeam[];
+  teamMembers: MockTeamMember[];
+  nextTeamId: number;
   volunteerRequests: VolunteerRegistrationRequest[];
   nextVolunteerRequestId: number;
+}
+
+export interface MockTeam {
+  id: number;
+  event_id: number;
+  name: string;
+  captain_user_id: string;
+  invite_code: string;
+  created_at: string;
+}
+
+export interface MockTeamMember {
+  team_id: number;
+  event_id: number;
+  user_id: string;
+  joined_at: string;
 }
 
 function seed(): MockState {
@@ -44,14 +63,17 @@ function seed(): MockState {
     { id: 1, name: 'Grand Alumni Homecoming', venue: 'PLV Gymnasium',
       description: 'A night for alumni to reconnect, meet friends from different batches, and celebrate the PLV journey.',
       event_date: '2026-12-12T16:00:00Z', price: 1500, capacity: 200,
+      team_enabled: true, team_limit: 5,
       banner_url: null, status: 'listed', created_by: 'u-admin', closed_at: null },
     { id: 2, name: 'Batch 2016 Reunion', venue: 'Function Hall',
       description: 'Ten years on. Catch up with your batchmates over dinner and a short program.',
       event_date: '2026-11-28T14:00:00Z', price: 800, capacity: 94,
+      team_enabled: false, team_limit: null,
       banner_url: null, status: 'listed', created_by: 'u-admin', closed_at: null },
     { id: 3, name: 'Alumni Career Connect', venue: 'PLV Main Campus',
       description: 'Meet alumni mentors, hear industry talks, and expand your professional network.',
       event_date: '2027-01-17T09:00:00Z', price: 0, capacity: 150,
+      team_enabled: false, team_limit: null,
       banner_url: null, status: 'listed', created_by: 'u-admin', closed_at: null },
   ];
 
@@ -76,6 +98,7 @@ function seed(): MockState {
     users, events, registrations,
     attendeeCache: {}, checkInQueue: [], checkInLog: [], auditLog: [],
     nextRegistrationId: 3, nextEventId: 4,
+    teams: [], teamMembers: [], nextTeamId: 1,
     volunteerRequests: [], nextVolunteerRequestId: 1,
   };
 }
@@ -101,6 +124,11 @@ export class MockDatabase {
       this.state.set({
         ...defaults,
         ...saved,
+        events: (saved.events ?? defaults.events).map((event) => ({
+          ...event,
+          team_enabled: event.team_enabled ?? false,
+          team_limit: event.team_limit ?? null,
+        })),
         volunteerRequests: (saved.volunteerRequests ?? []).map((request) => ({
           ...request,
           volunteer_user_id: request.volunteer_user_id ?? null,
@@ -108,6 +136,9 @@ export class MockDatabase {
           removed_by: request.removed_by ?? null,
         })),
         nextVolunteerRequestId: saved.nextVolunteerRequestId ?? 1,
+        teams: saved.teams ?? [],
+        teamMembers: saved.teamMembers ?? [],
+        nextTeamId: saved.nextTeamId ?? 1,
       });
     }
     this.loaded = true;

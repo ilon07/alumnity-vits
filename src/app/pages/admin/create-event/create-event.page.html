@@ -47,6 +47,21 @@
                        formControlName="capacity" placeholder="200" />
               </div>
             </div>
+            <div class="field">
+              <label class="check">
+                <input type="checkbox" formControlName="team_enabled" />
+                Allow alumni to form teams
+              </label>
+              <small>Team members still register individually for the event.</small>
+            </div>
+            @if (form.controls.team_enabled.value) {
+              <div class="field">
+                <label for="team_limit">Team member limit</label>
+                <input id="team_limit" type="number" inputmode="numeric" min="1"
+                       formControlName="team_limit" placeholder="Leave blank for unlimited" />
+                <small>Leave blank for unlimited team size.</small>
+              </div>
+            }
           </div>
         </div>
 
@@ -59,6 +74,7 @@
               <div><dt>Venue</dt><dd>{{ form.value.venue || '—' }}</dd></div>
               <div><dt>Fee</dt><dd>{{ (form.value.price ?? 0) > 0 ? '₱' + form.value.price : 'Free' }}</dd></div>
               <div><dt>Capacity</dt><dd>{{ form.value.capacity || '∞' }}</dd></div>
+              <div><dt>Teams</dt><dd>{{ form.value.team_enabled ? (form.value.team_limit || 'Unlimited') : 'Not enabled' }}</dd></div>
             </dl>
 
             @if (submitted() && form.invalid) {

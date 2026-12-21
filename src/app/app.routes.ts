@@ -26,6 +26,7 @@ export const routes: Routes = [
         { path: ':id', loadComponent: () => import('./pages/alumni/event-details/event-details.page').then((m) => m.EventDetailsPage) },
         { path: ':id/register', loadComponent: () => import('./pages/alumni/registration/registration.page').then((m) => m.RegistrationPage) },
         { path: ':id/success/:ticketId', loadComponent: () => import('./pages/alumni/success/success.page').then((m) => m.SuccessPage) },
+        { path: ':id/team', loadComponent: () => import('./pages/alumni/team/team.page').then((m) => m.TeamPage) },
       ]},
       { path: 'tickets', children: [
         { path: '', loadComponent: () => import('./pages/alumni/tickets/tickets.page').then((m) => m.TicketsPage) },

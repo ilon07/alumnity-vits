@@ -1,0 +1,73 @@
+.team-page {
+  .team-summary h2 {
+    margin: 4px 0 0;
+  }
+
+  .invite-card {
+    text-align: center;
+
+    p {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  }
+
+  .team-code {
+    margin: 10px 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    word-break: break-all;
+  }
+
+  .member-row {
+    align-items: center;
+    gap: 12px;
+
+    .avatar {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(26, 111, 91, 0.12);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    small {
+      display: block;
+      margin-top: 2px;
+      color: var(--green);
+      font-weight: 700;
+    }
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+
+    button {
+      padding: 12px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+
+      &.active {
+        background: var(--green);
+        color: #fff;
+      }
+    }
+  }
+
+  .danger {
+    color: var(--red);
+  }
+}

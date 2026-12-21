@@ -42,6 +42,8 @@ export class CreateEventPage {
     venue: ['', Validators.required],
     price: [0, [Validators.required, Validators.min(0)]],
     capacity: [200 as number | null, [Validators.min(1)]],
+    team_enabled: [false],
+    team_limit: [null as number | null, [Validators.min(1)]],
     description: [''],
     banner_url: [null as string | null],
   });
@@ -57,6 +59,7 @@ export class CreateEventPage {
       name: e.name, event_date: this.originalDate,
       venue: e.venue, price: e.price ?? 0, capacity: e.capacity,
       description: e.description, banner_url: e.banner_url,
+      team_enabled: e.team_enabled, team_limit: e.team_limit,
     });
   }
 
@@ -80,6 +83,8 @@ export class CreateEventPage {
         capacity: raw.capacity,
         description: raw.description,
         banner_url: raw.banner_url,
+        team_enabled: raw.team_enabled,
+        team_limit: raw.team_enabled ? raw.team_limit : null,
       };
       if (this.id) {
         await this.events.update(Number(this.id), payload);

@@ -1,0 +1,148 @@
+<ion-content>
+  <div class="main team-page">
+    <a class="back" [routerLink]="['/tabs/events', eventId]">← Back to event</a>
+
+    @if (loading()) {
+      <div class="empty">Loading…</div>
+    } @else {
+      @if (ev(); as e) {
+      <div class="eyebrow">{{ e.name }}</div>
+      <h1 class="title">{{ team() ? 'My team' : 'Team registration' }}</h1>
+
+      @if (error()) {
+        <div class="err" role="alert">{{ error() }}</div>
+      }
+
+      @if (team(); as t) {
+        <div class="card team-summary">
+          <div class="row between">
+            <div>
+              <span class="small">Team</span>
+              <h2>{{ t.name }}</h2>
+            </div>
+            <span class="pill green">{{ memberCount() }} members</span>
+          </div>
+          <div class="perforation"></div>
+          <div class="row between">
+            <span class="small">Captain</span><strong>{{ captainName() }}</strong>
+          </div>
+          <div class="row between">
+            <span class="small">Team size</span><strong>{{ memberLimitText() }}</strong>
+          </div>
+        </div>
+
+        @if (t.is_captain && t.invite_code) {
+          <div class="card invite-card">
+            <span class="small">Team invite code</span>
+            <div class="team-code">{{ formattedCode() }}</div>
+            <p>Only the team captain can view this code.</p>
+            <div class="form-grid">
+              <button class="btn soft" type="button" [disabled]="busy()" (click)="copyCode()">
+                {{ copied() ? 'Copied' : 'Copy code' }}
+              </button>
+              <button class="btn outline" type="button" [disabled]="busy()" (click)="rotateCode()">
+                Regenerate code
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="card">
+          <h2>Registered members</h2>
+          @for (member of t.members; track member.user_id) {
+            <div class="listrow member-row">
+              <span class="avatar">{{ member.first_name.charAt(0) }}{{ member.last_name.charAt(0) }}</span>
+              <div>
+                <strong>{{ member.first_name }} {{ member.last_name }}</strong>
+                @if (member.is_captain) {
+                  <small>Captain</small>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (t.is_captain && transferableMembers().length) {
+          <div class="card">
+            <h2>Change team captain</h2>
+            <div class="field">
+              <label for="captain">New captain</label>
+              <select id="captain" #targetSelect>
+                <option value="">Choose a registered member</option>
+                @for (member of transferableMembers(); track member.user_id) {
+                  <option [value]="member.user_id">{{ member.first_name }} {{ member.last_name }}</option>
+                }
+              </select>
+            </div>
+            <button class="btn outline full" type="button" [disabled]="busy() || !targetSelect.value"
+                    (click)="transferCaptain(targetSelect.value)">Transfer captainship</button>
+          </div>
+        }
+
+        @if (t.is_captain) {
+          <form [formGroup]="renameForm" (ngSubmit)="rename()">
+            <div class="card">
+              <div class="field">
+                <label for="rename-team">Team name</label>
+                <input id="rename-team" formControlName="name" maxlength="80" />
+              </div>
+              <button class="btn outline full" type="submit" [disabled]="busy()">Save team name</button>
+            </div>
+          </form>
+        }
+
+        <button class="btn outline full danger" type="button" [disabled]="busy()" (click)="leave()">
+          Leave team
+        </button>
+      } @else {
+        <p class="sub">You are registered for this event. Create your own team or join one with its invite code.</p>
+        <div class="segmented">
+          <button type="button" [class.active]="mode() === 'create'" (click)="mode.set('create')">
+            Create team
+          </button>
+          <button type="button" [class.active]="mode() === 'join'" (click)="mode.set('join')">
+            Join team
+          </button>
+        </div>
+
+        @if (mode() === 'create') {
+          <form [formGroup]="createForm" (ngSubmit)="create()">
+            <div class="card">
+              <div class="field">
+                <label for="team-name">Team name</label>
+                <input id="team-name" formControlName="name" maxlength="80"
+                       placeholder="VITS Eagles" autocomplete="organization" />
+                @if (createForm.controls.name.touched && createForm.controls.name.invalid) {
+                  <small class="field-error">Enter a team name between 2 and 80 characters.</small>
+                }
+              </div>
+              <button class="btn primary full" type="submit" [disabled]="busy()">
+                {{ busy() ? 'Creating…' : 'Create team' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <form [formGroup]="joinForm" (ngSubmit)="join()">
+            <div class="card">
+              <div class="field">
+                <label for="team-code">Team invite code</label>
+                <input id="team-code" formControlName="code" maxlength="22"
+                       placeholder="ABCD-EFGH-IJKL-MNOP" autocomplete="off" autocapitalize="characters"
+                       spellcheck="false" />
+                @if (joinForm.controls.code.touched && joinForm.controls.code.invalid) {
+                  <small class="field-error">Enter the 16-character team invite code.</small>
+                }
+              </div>
+              <button class="btn primary full" type="submit" [disabled]="busy()">
+                {{ busy() ? 'Joining…' : 'Join team' }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+      } @else {
+        <div class="empty">We couldn't find that event.</div>
+      }
+    }
+  </div>
+</ion-content>

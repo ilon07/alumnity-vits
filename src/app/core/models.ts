@@ -80,6 +80,8 @@ export interface EventItem {
   event_date: string;
   price: number | null;
   capacity: number | null;
+  team_enabled: boolean;
+  team_limit: number | null;
   banner_url: string | null;
   status: EventStatus;
   created_by: string | null;
@@ -101,6 +103,7 @@ export interface EventAvailability {
 export type NewEvent = Pick<
   EventItem,
   'name' | 'venue' | 'description' | 'event_date' | 'price' | 'capacity' | 'banner_url'
+  | 'team_enabled' | 'team_limit'
 >;
 
 export type EventUpdate = Partial<NewEvent>;
@@ -131,6 +134,26 @@ export interface Attendee {
   attendee_status: AttendeeStatus;
   payment_status: PaymentStatus;
   checked_in_at: string | null;
+}
+
+// ---------- Teams ----------
+export interface TeamMember {
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  is_captain: boolean;
+  joined_at: string;
+}
+
+export interface TeamSummary {
+  id: number;
+  event_id: number;
+  name: string;
+  captain_user_id: string;
+  is_captain: boolean;
+  invite_code: string | null;
+  member_limit: number | null;
+  members: TeamMember[];
 }
 
 // ---------- Check-in ----------

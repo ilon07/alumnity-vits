@@ -22,6 +22,15 @@
             <span class="mini">▦</span>
             <div><h3>{{ e.event_date | longDate }}</h3><p>{{ e.event_date | timeLabel }} onwards</p></div>
           </div>
+          @if (e.team_enabled) {
+            <div class="listrow row">
+              <span class="mini green">◎</span>
+              <div>
+                <h3>Team event</h3>
+                <p>{{ e.team_limit == null ? 'Unlimited team size' : 'Up to ' + e.team_limit + ' members per team' }}</p>
+              </div>
+            </div>
+          }
           <div class="listrow row">
             <span class="mini green">⌖</span>
             <div><h3>{{ e.venue }}</h3><p>Pamantasan ng Lungsod ng Valenzuela</p></div>

@@ -53,10 +53,19 @@ export class MockRegistrationsService extends RegistrationsService {
     if (reg.user_id !== uid && role !== 'admin') throw new Error('Not allowed.');
     if (reg.attendee_status === 'checked_in') throw new Error('Already checked in.');
     if (reg.attendee_status === 'cancelled') return reg;
+    const captainTeam = s.teams.find((t) =>
+      t.event_id === reg.event_id && t.captain_user_id === reg.user_id);
+    if (captainTeam) throw new Error('Transfer captainship before cancelling registration.');
     let updated: Registration = { ...reg, attendee_status: 'cancelled' };
-    this.db.update((st) => ({
-      ...st, registrations: st.registrations.map((r) => r.id === registrationId ? updated : r),
-    }));
+    this.db.update((st) => {
+      const remainingMembers = st.teamMembers.filter((m) =>
+        !(m.event_id === reg.event_id && m.user_id === reg.user_id));
+      return {
+        ...st,
+        registrations: st.registrations.map((r) => r.id === registrationId ? updated : r),
+        teamMembers: remainingMembers,
+      };
+    });
     return updated;
   }
 

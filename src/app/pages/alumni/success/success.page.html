@@ -14,6 +14,18 @@
         <div class="row between"><span class="small">Amount due at venue</span><strong>{{ e.price | feeLabel }}</strong></div>
       </div>
     }
+    @if (ev(); as e) {
+      @if (e.team_enabled) {
+        @if (hasTeam()) {
+          <a class="btn primary full" [routerLink]="['/tabs/events', e.id, 'team']">View my team</a>
+        } @else {
+          <a class="btn primary full" [routerLink]="['/tabs/events', e.id, 'team']"
+             [queryParams]="{ mode: 'create' }">Create a team</a>
+          <a class="btn soft full mt" [routerLink]="['/tabs/events', e.id, 'team']"
+             [queryParams]="{ mode: 'join' }">Join a team with code</a>
+        }
+      }
+    }
     <a class="btn primary full" [routerLink]="['/tabs/tickets', ticketId]">View my ticket</a>
     <a class="btn soft full mt" routerLink="/tabs/events">Back to events</a>
   </div>

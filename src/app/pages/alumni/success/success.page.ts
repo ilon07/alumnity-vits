@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
 import { EventsService } from '../../../core/repositories/events.service';
 import { EventItem } from '../../../core/models';
+import { TeamsService } from '../../../core/repositories/teams.service';
 import { FeeLabelPipe } from '../../../shared/pipes/format.pipes';
 
 @Component({
@@ -16,12 +17,19 @@ import { FeeLabelPipe } from '../../../shared/pipes/format.pipes';
 export class SuccessPage {
   private r = inject(ActivatedRoute).snapshot.paramMap;
   private events = inject(EventsService);
+  private teams = inject(TeamsService);
   private eventId = Number(this.r.get('id'));
   ticketId = this.r.get('ticketId') ?? '';
   ev = signal<EventItem | null>(null);
+  hasTeam = signal(false);
 
   constructor() { void this.load(); }
   private async load() {
-    try { this.ev.set(await this.events.get(this.eventId)); } catch { /* leave null */ }
+    try {
+      this.ev.set(await this.events.get(this.eventId));
+      if (this.ev()?.team_enabled) {
+        this.hasTeam.set(!!(await this.teams.getMyTeam(this.eventId)));
+      }
+    } catch { /* leave null */ }
   }
 }
