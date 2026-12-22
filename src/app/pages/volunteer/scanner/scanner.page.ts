@@ -75,6 +75,12 @@ export class VolunteerScannerPage implements OnDestroy {
     } catch {
       const cached = await this.checkIn.getCachedAttendeeList(this.id());
       this.attendees.set(cached ?? []);
+      this.offlineCachedOnly.set(!!cached);
+      await this.toast(
+        cached?.length
+          ? 'Could not refresh attendees. Showing offline copy.'
+          : 'Could not load attendee list. Please try refreshing.',
+      );
     }
   }
 
@@ -100,7 +106,6 @@ export class VolunteerScannerPage implements OnDestroy {
   const cancelled = msg.includes('cancel');
 
   if (!cancelled) {
-    console.error('Scan error:', e);
     await this.toast('Camera failed to open. Use manual entry.');
   }
   await this.stopWebScan();
@@ -138,8 +143,12 @@ export class VolunteerScannerPage implements OnDestroy {
       async (decodedText) => {
         if (this.handledScan) return; // avoid firing twice
         this.handledScan = true;
-        await this.stopWebScan();
-        await this.manualLookup(decodedText);
+        try {
+          await this.stopWebScan();
+          await this.manualLookup(decodedText);
+        } catch {
+          await this.toast('Could not process QR code. Please try manual entry.');
+        }
       },
       () => { /* ignore per-frame "no QR found" errors */ },
     );
@@ -163,7 +172,10 @@ export class VolunteerScannerPage implements OnDestroy {
   async manualLookup(code: string) {
     const token = extractQrToken(code);
     const cleanCode = token.toUpperCase();
-    if (!cleanCode) return;
+    if (!cleanCode) {
+      await this.toast('Empty or unreadable QR code.');
+      return;
+    }
 
     const attendee = this.attendees().find((a) => {
       const publicCode = a.public_id ? `VITS-${a.public_id.slice(0, 8).toUpperCase()}` : '';
@@ -175,14 +187,17 @@ export class VolunteerScannerPage implements OnDestroy {
     });
 
     if (!attendee) {
+      this.playBeep(false);
       await this.toast('Invalid ticket code or UUID.');
       return;
     }
     if (attendee.attendee_status === 'checked_in') {
+      this.playBeep(false);
       await this.toast(`${attendee.first_name} is already checked in.`);
       return;
     }
     if (attendee.attendee_status === 'cancelled') {
+      this.playBeep(false);
       await this.toast(`${attendee.first_name}'s ticket is cancelled.`);
       return;
     }
@@ -217,9 +232,11 @@ export class VolunteerScannerPage implements OnDestroy {
 
       if (this.net.online()) {
         await this.checkIn.sync();
+        this.playBeep(true);
         await this.toast(`${a.first_name} checked in.`);
         await this.loadAttendees();
       } else {
+        this.playBeep(true);
         await this.toast(`${a.first_name} queued for sync.`);
         await this.checkIn.cacheAttendeeList(this.id(), this.attendees());
       }
@@ -233,6 +250,25 @@ export class VolunteerScannerPage implements OnDestroy {
 
   statusLabel(s: Attendee['attendee_status']): string {
     return s === 'checked_in' ? 'Checked-in' : s === 'cancelled' ? 'Cancelled' : 'Not checked-in';
+  }
+
+  private playBeep(success: boolean) {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = success ? 880 : 280;
+      gain.gain.value = 0.15;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      const duration = success ? 0.12 : 0.25;
+      osc.stop(ctx.currentTime + duration);
+      osc.onended = () => { void ctx.close(); };
+    } catch { /* audio blocked or unavailable */ }
   }
 
   private async toast(message: string) {

@@ -64,30 +64,43 @@
         </div>
 
         <!-- Attendee list -->
-        @for (a of list(); track a.registration_id) {
-          <div class="card">
-            <div class="row between">
-              <div>
-                <h3 style="font:800 15px Manrope;margin:0 0 5px">{{ a.first_name }} {{ a.last_name }}</h3>
-                <p class="small">{{ a.payment_status }}</p>
-              </div>
-              <span class="pill"
-                    [class.green]="a.attendee_status === 'checked_in'"
-                    [class.yellow]="a.attendee_status === 'not_checked_in'"
-                    [class.red]="a.attendee_status === 'cancelled'">
-                {{ statusLabel(a.attendee_status) }}
-              </span>
-            </div>
-          </div>
-        } @empty {
-          <div class="empty">
-            @if (!net.online() && attendees().length === 0) {
-              Offline with no cached list. Reconnect to download it first.
-            } @else {
-              No attendees match.
-            }
-          </div>
-        }
+        <div class="card" style="overflow-x:auto;padding:0">
+          <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+                <th style="padding:12px 14px">Name</th>
+                <th style="padding:12px 14px">Payment</th>
+                <th style="padding:12px 14px">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of list(); track a.registration_id) {
+                <tr style="border-bottom:1px solid rgba(0,0,0,0.05)">
+                  <td style="padding:12px 14px;font-weight:700">{{ a.first_name }} {{ a.last_name }}</td>
+                  <td style="padding:12px 14px">{{ a.payment_status }}</td>
+                  <td style="padding:12px 14px">
+                    <span class="pill"
+                          [class.green]="a.attendee_status === 'checked_in'"
+                          [class.yellow]="a.attendee_status === 'not_checked_in'"
+                          [class.red]="a.attendee_status === 'cancelled'">
+                      {{ statusLabel(a.attendee_status) }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" style="padding:20px;text-align:center" class="small">
+                    @if (!net.online() && attendees().length === 0) {
+                      Offline with no cached list. Reconnect to download it first.
+                    } @else {
+                      No attendees match.
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

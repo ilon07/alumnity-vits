@@ -22,34 +22,37 @@
       </div>
 
       <div class="section"><h2>Attendees</h2></div>
-      @for (a of attendees(); track a.registration_id) {
-        <div class="card">
-          <div class="row between attendee-header">
-            <div>
-              <h3 style="font:800 15px Manrope;margin:0 0 5px">{{ a.first_name }} {{ a.last_name }}</h3>
-              <p class="small">{{ a.payment_status }}</p>
-            </div>
-            <span class="pill"
-                  [class.green]="a.attendee_status === 'checked_in'"
-                  [class.yellow]="a.attendee_status === 'not_checked_in'"
-                  [class.red]="a.attendee_status === 'cancelled'">
-              {{ statusLabel(a.attendee_status) }}
-            </span>
-          </div>
-          @if (a.attendee_status === 'not_checked_in') {
-            <div class="row mt2 attendee-btn-group">
-              <button class="btn success grow" [disabled]="processingId() === a.registration_id" (click)="checkInNow(a)">
-                {{ processingId() === a.registration_id ? 'Checking in…' : 'Check in' }}
-              </button>
-              <button class="btn outline mark-cancel" (click)="markNoShow(a)">Mark as Cancelled</button>
-            </div>
-          }
-          
-  
-        </div>
-      } @empty {
-        <div class="empty">No attendees yet.</div>
-      }
+      <div class="card" style="overflow-x:auto;padding:0">
+        <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+              <th style="padding:12px 14px">Name</th>
+              <th style="padding:12px 14px">Payment</th>
+              <th style="padding:12px 14px">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of attendees(); track a.registration_id) {
+              <tr style="border-bottom:1px solid rgba(0,0,0,0.05)">
+                <td style="padding:12px 14px;font-weight:700">{{ a.first_name }} {{ a.last_name }}</td>
+                <td style="padding:12px 14px">{{ a.payment_status }}</td>
+                <td style="padding:12px 14px">
+                  <span class="pill"
+                        [class.green]="a.attendee_status === 'checked_in'"
+                        [class.yellow]="a.attendee_status === 'not_checked_in'"
+                        [class.red]="a.attendee_status === 'cancelled'">
+                    {{ statusLabel(a.attendee_status) }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" style="padding:20px;text-align:center" class="small">No attendees yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     } @else {
       <div class="empty">Loading…</div>
     }

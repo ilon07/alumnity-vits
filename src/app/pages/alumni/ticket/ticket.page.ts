@@ -24,6 +24,7 @@ export class TicketPage {
   private destroyRef = inject(DestroyRef);
   private ticketPublicId = inject(ActivatedRoute).snapshot.paramMap.get('ticketId') ?? '';
   private qrObjectUrl: string | null = null;
+  private qrRawBlob: Blob | null = null;
 
   ticket = signal<MyTicket | null>(null);
   qr = signal('');
@@ -60,44 +61,26 @@ export class TicketPage {
         height: 1200,
         data: qrData,
         image: 'assets/qr-logo.jpg',
-        margin: 10,
+        margin: 40,
         qrOptions: {
           errorCorrectionLevel: 'H',
         },
         dotsOptions: {
-          type: 'extra-rounded',
-          gradient: {
-            type: 'radial',
-            colorStops: [
-              { offset: 0, color: '#d66602' },
-              { offset: 1, color: '#b25a0b' },
-            ],
-          },
+          type: 'rounded',
+          color: '#0f172a',
         },
         cornersSquareOptions: {
           type: 'extra-rounded',
-          gradient: {
-            type: 'radial',
-            colorStops: [
-              { offset: 0, color: '#d66602' },
-              { offset: 1, color: '#b25a0b' },
-            ],
-          },
+          color: '#0f172a',
         },
         cornersDotOptions: {
           type: 'dot',
-          gradient: {
-            type: 'radial',
-            colorStops: [
-              { offset: 0, color: '#d66602' },
-              { offset: 1, color: '#b25a0b' },
-            ],
-          },
+          color: '#d66602',
         },
         imageOptions: {
-          imageSize: 1,
+          imageSize: 0.55,
           hideBackgroundDots: true,
-          margin: 3,
+          margin: 6,
         },
         backgroundOptions: {
           color: '#FFFFFF',
@@ -109,9 +92,56 @@ export class TicketPage {
         throw new Error('QR code generation did not return a PNG image.');
       }
 
+      this.qrRawBlob = rawData;
       this.revokeQrUrl();
       this.qrObjectUrl = URL.createObjectURL(rawData);
       this.qr.set(this.qrObjectUrl);
+    }
+  }
+
+  private ticketCode(t: MyTicket): string {
+    return t.public_id
+      ? `VITS-${t.public_id.slice(0, 8).toUpperCase()}`
+      : `VITS-${t.id.toString().padStart(4, '0')}`;
+  }
+
+  private async addLabelToQr(blob: Blob, eventName: string, label: string): Promise<Blob> {
+    const imgUrl = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Failed to load QR image.'));
+        el.src = imgUrl;
+      });
+      const headerHeight = 110;
+      const labelHeight = 110;
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height + headerHeight + labelHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return blob;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Event name at top
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 50px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(eventName, canvas.width / 2, headerHeight / 2 + 8, canvas.width - 80);
+
+      // QR image in middle
+      ctx.drawImage(img, 0, headerHeight);
+
+      // Ticket ID at bottom
+      ctx.font = 'bold 54px Manrope, sans-serif';
+      ctx.fillText(label, canvas.width / 2, headerHeight + img.height + labelHeight / 2 - 8);
+      return await new Promise<Blob>((resolve) =>
+        canvas.toBlob((b) => resolve(b ?? blob), 'image/png'),
+      );
+    } finally {
+      URL.revokeObjectURL(imgUrl);
     }
   }
 
@@ -122,13 +152,15 @@ export class TicketPage {
     }
   }
 
-  download() {
+  async download() {
     const t = this.ticket();
-    const url = this.qr();
-    if (!t || !url) return;
+    if (!t || !this.qrRawBlob) return;
+    const labeledBlob = await this.addLabelToQr(this.qrRawBlob, t.event.name, this.ticketCode(t));
+    const url = URL.createObjectURL(labeledBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ticket-${t.id}.png`;
+    a.download = `${this.ticketCode(t)}.png`;
     a.click();
+    URL.revokeObjectURL(url);
   }
 }
