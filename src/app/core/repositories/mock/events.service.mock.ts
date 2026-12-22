@@ -38,6 +38,13 @@ export class MockEventsService extends EventsService {
     return ev;
   }
 
+  async getByPublicId(publicId: string): Promise<EventItem> {
+    await this.db.ensureLoaded();
+    const ev = this.db.state().events.find((e) => e.public_id === publicId || String(e.id) === publicId);
+    if (!ev) throw new Error('Event not found.');
+    return ev;
+  }
+
   async availability(eventId: number): Promise<EventAvailability> {
     await this.db.ensureLoaded();
     const ev = await this.get(eventId);

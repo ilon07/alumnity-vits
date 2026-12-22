@@ -4,7 +4,9 @@ import { IonContent } from '@ionic/angular/standalone';
 import QRCodeStyling from 'qr-code-styling';
 import { AuthService } from '../../../core/repositories/auth.service';
 import { RegistrationsService } from '../../../core/repositories/registrations.service';
+import { TeamsService } from '../../../core/repositories/teams.service';
 import { MyTicket } from '../../../core/models';
+import { createTicketQrPayload } from '../../../shared/utils/qr-payload';
 import { DateLabelPipe, TimeLabelPipe, FeeLabelPipe } from '../../../shared/pipes/format.pipes';
 
 @Component({
@@ -15,14 +17,18 @@ import { DateLabelPipe, TimeLabelPipe, FeeLabelPipe } from '../../../shared/pipe
   styleUrl: './ticket.page.scss',
 })
 export class TicketPage {
+  private readonly UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   auth = inject(AuthService);
   private registrations = inject(RegistrationsService);
+  private teams = inject(TeamsService);
   private destroyRef = inject(DestroyRef);
-  private ticketId = Number(inject(ActivatedRoute).snapshot.paramMap.get('ticketId'));
+  private ticketPublicId = inject(ActivatedRoute).snapshot.paramMap.get('ticketId') ?? '';
   private qrObjectUrl: string | null = null;
 
   ticket = signal<MyTicket | null>(null);
   qr = signal('');
+  teamName = signal('');
+  qrPending = signal(false);
 
   constructor() {
     this.destroyRef.onDestroy(() => this.revokeQrUrl());
@@ -30,15 +36,29 @@ export class TicketPage {
   }
 
   private async load() {
-    if (!this.ticketId || Number.isNaN(this.ticketId)) return;
+    if (!this.UUID_RE.test(this.ticketPublicId)) return;
     const tickets = await this.registrations.myTickets();
-    const t = tickets.find((x) => x.id === this.ticketId) ?? null;
+    const t = tickets.find((x) => x.public_id === this.ticketPublicId) ?? null;
     this.ticket.set(t);
     if (t) {
+      let teamName = '';
+      if (t.event.team_enabled) {
+        const team = await this.teams.getMyTeam(t.event_id);
+        if (!team) {
+          this.qrPending.set(true);
+          return;
+        }
+        teamName = team.name;
+      }
+
+      this.teamName.set(teamName);
+      const qrData = teamName
+        ? createTicketQrPayload(t.qr_token, teamName)
+        : t.qr_token;
       const qrCode = new QRCodeStyling({
         width: 1200,
         height: 1200,
-        data: t.qr_token,
+        data: qrData,
         image: 'assets/qr-logo.jpg',
         margin: 10,
         qrOptions: {

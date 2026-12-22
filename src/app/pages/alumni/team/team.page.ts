@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonContent } from '@ionic/angular/standalone';
 import { EventsService } from '../../../core/repositories/events.service';
 import { TeamsService } from '../../../core/repositories/teams.service';
+import { RegistrationsService } from '../../../core/repositories/registrations.service';
 import { EventItem, TeamSummary } from '../../../core/models';
 
 @Component({
@@ -17,6 +18,7 @@ export class TeamPage {
   private route = inject(ActivatedRoute);
   private events = inject(EventsService);
   private teams = inject(TeamsService);
+  private registrations = inject(RegistrationsService);
   private fb = inject(FormBuilder);
 
   eventId = Number(this.route.snapshot.paramMap.get('id'));
@@ -27,6 +29,7 @@ export class TeamPage {
   busy = signal(false);
   error = signal<string | null>(null);
   copied = signal(false);
+  ticketId = signal<number | null>(null);
 
   createForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
@@ -77,7 +80,11 @@ export class TeamPage {
       }
       const team = await this.teams.getMyTeam(this.eventId);
       this.team.set(team);
-      if (team) this.renameForm.controls.name.setValue(team.name);
+      if (team) {
+        this.renameForm.controls.name.setValue(team.name);
+        const tickets = await this.registrations.myTickets();
+        this.ticketId.set(tickets.find((ticket) => ticket.event_id === this.eventId)?.id ?? null);
+      }
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {

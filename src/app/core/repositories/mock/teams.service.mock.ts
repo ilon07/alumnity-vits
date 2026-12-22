@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { TeamSummary } from '../../models';
+import { EventTeamRow, TeamSummary } from '../../models';
 import { TeamsService } from '../teams.service';
 import { MockDatabase, MockTeam } from './mock-database.service';
 
@@ -67,6 +67,22 @@ export class MockTeamsService extends TeamsService {
     if (!membership) return null;
     const team = this.db.state().teams.find((t) => t.id === membership.team_id);
     return team ? this.summary(team) : null;
+  }
+
+  async listForEvent(eventId: number): Promise<EventTeamRow[]> {
+    await this.db.ensureLoaded();
+    const state = this.db.state();
+    return state.teams
+      .filter((t) => t.event_id === eventId)
+      .map((t) => {
+        const captain = state.users.find((x) => x.id === t.captain_user_id);
+        return {
+          team_id: t.id,
+          team_name: t.name,
+          captain_name: captain ? `${captain.first_name} ${captain.last_name}`.trim() : 'Unknown',
+          created_at: t.created_at,
+        };
+      });
   }
 
   async create(eventId: number, name: string): Promise<TeamSummary> {

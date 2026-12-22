@@ -98,6 +98,7 @@ export class MockRegistrationsService extends RegistrationsService {
           event: {
             id: ev.id, name: ev.name, venue: ev.venue, event_date: ev.event_date,
             price: ev.price, status: ev.status, banner_url: ev.banner_url,
+            team_enabled: ev.team_enabled,
           },
         };
       })

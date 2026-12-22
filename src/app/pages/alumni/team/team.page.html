@@ -58,6 +58,10 @@
                   <small>Captain</small>
                 }
               </div>
+
+              @if (ticketId(); as ticket) {
+                <a class="btn primary full mt" [routerLink]="['/tabs/tickets', ticket]">View my ticket</a>
+              }
             </div>
           }
         </div>

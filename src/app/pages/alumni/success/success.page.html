@@ -5,7 +5,11 @@
       <div class="success-icon">✓</div>
       <span class="pill green">Registration confirmed</span>
       <h1 class="title" style="margin-top:18px">You're in!</h1>
-      <p class="sub">Your ticket is ready. Show the QR code at the event entrance.</p>
+      <p class="sub">
+        {{ ev()?.team_enabled
+          ? 'Create or join a team to unlock your event ticket.'
+          : 'Your ticket is ready. Show the QR code at the event entrance.' }}
+      </p>
     </div>
     @if (ev(); as e) {
       <div class="card">
@@ -26,7 +30,9 @@
         }
       }
     }
-    <a class="btn primary full" [routerLink]="['/tabs/tickets', ticketId]">View my ticket</a>
+    @if (!ev()?.team_enabled) {
+      <a class="btn primary full" [routerLink]="['/tabs/tickets', ticketId]">View my ticket</a>
+    }
     <a class="btn soft full mt" routerLink="/tabs/events">Back to events</a>
   </div>
 </ion-content>

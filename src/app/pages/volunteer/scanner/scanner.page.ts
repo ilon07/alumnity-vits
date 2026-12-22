@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/repositories/auth.service';
 import { EventsService } from '../../../core/repositories/events.service';
 import { RegistrationsService } from '../../../core/repositories/registrations.service';
 import { CheckInService } from '../../../core/repositories/checkin.service';
+import { extractQrToken } from '../../../shared/utils/qr-payload';
 import { OnlineStatusService } from '../../../core/online-status.service';
 import { Attendee, EventItem, PendingCheckIn } from '../../../core/models';
 import { DateLabelPipe, FeeLabelPipe } from '../../../shared/pipes/format.pipes';
@@ -160,12 +161,15 @@ export class VolunteerScannerPage implements OnDestroy {
 
   // --- LOOKUP LOGIC ---
   async manualLookup(code: string) {
-    const cleanCode = code.trim().toUpperCase();
+    const token = extractQrToken(code);
+    const cleanCode = token.toUpperCase();
     if (!cleanCode) return;
 
     const attendee = this.attendees().find((a) => {
+      const publicCode = a.public_id ? `VITS-${a.public_id.slice(0, 8).toUpperCase()}` : '';
       const formattedId = `VITS-${a.registration_id.toString().padStart(5, '0')}`;
-      return a.qr_token === code.trim() ||
+      return a.qr_token === token ||
+             (publicCode !== '' && publicCode === cleanCode) ||
              formattedId === cleanCode ||
              a.registration_id.toString() === cleanCode;
     });

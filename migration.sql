@@ -2455,3 +2455,60 @@ $$;
 
 REVOKE ALL ON FUNCTION public.rename_team(integer, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.rename_team(integer, text) TO authenticated;
+
+DROP FUNCTION IF EXISTS public.get_events_with_availability();
+
+CREATE FUNCTION public.get_events_with_availability()
+RETURNS TABLE(
+    id integer,
+    name text,
+    venue text,
+    description text,
+    event_date timestamp with time zone,
+    price numeric,
+    capacity integer,
+    team_enabled boolean,
+    team_limit integer,
+    banner_url text,
+    status public.event_status,
+    created_by uuid,
+    closed_at timestamp with time zone,
+    registered integer,
+    available integer
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT
+        e.id,
+        e.name,
+        e.venue,
+        e.description,
+        e.event_date,
+        e.price,
+        e.capacity,
+        e.team_enabled,
+        e.team_limit,
+        e.banner_url,
+        e.status,
+        e.created_by,
+        e.closed_at,
+        count(r.id) FILTER (
+            WHERE r.attendee_status <> 'cancelled'
+        )::integer AS registered,
+        CASE
+            WHEN e.capacity IS NULL THEN NULL
+            ELSE greatest(
+                e.capacity - count(r.id) FILTER (
+                    WHERE r.attendee_status <> 'cancelled'
+                )::integer,
+                0
+            )
+        END AS available
+    FROM public.events e
+    LEFT JOIN public.registrations r ON r.event_id = e.id
+    GROUP BY e.id
+    ORDER BY e.event_date ASC;
+$$;

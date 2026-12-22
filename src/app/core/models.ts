@@ -74,6 +74,7 @@ export interface VolunteerRegistrationRequest {
 // ---------- Events ----------
 export interface EventItem {
   id: number;
+  public_id?: string;
   name: string;
   venue: string;
   description: string;
@@ -120,15 +121,20 @@ export interface Registration {
   payment_collected_at: string | null;
   created_at: string;
   qr_token: string;
+  public_id?: string;
 }
 
 export interface MyTicket extends Registration {
-  event: Pick<EventItem, 'id' | 'name' | 'venue' | 'event_date' | 'price' | 'status' | 'banner_url'>;
+  event: Pick<
+    EventItem,
+    'id' | 'name' | 'venue' | 'event_date' | 'price' | 'status' | 'banner_url' | 'team_enabled'
+  >;
 }
 
 export interface Attendee {
   registration_id: number;
   qr_token: string;
+  public_id?: string;
   first_name: string;
   last_name: string;
   attendee_status: AttendeeStatus;
@@ -154,6 +160,13 @@ export interface TeamSummary {
   invite_code: string | null;
   member_limit: number | null;
   members: TeamMember[];
+}
+
+export interface EventTeamRow {
+  team_id: number;
+  team_name: string;
+  captain_name: string;
+  created_at: string;
 }
 
 // ---------- Check-in ----------

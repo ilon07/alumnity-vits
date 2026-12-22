@@ -26,35 +26,94 @@
             <a class="btn soft grow" routerLink="/admin/attendees/sync">Sync</a>
           </div>
           <div class="search">
-            <input placeholder="Search attendee" (input)="q.set($any($event.target).value)" />
+            <input
+              [placeholder]="tab() === 'teams' ? 'Search team or member' : 'Search attendee'"
+              (input)="q.set($any($event.target).value)" />
           </div>
         </div>
 
         <div class="desk-list">
-          <div class="section">
-            <h2>Attendees</h2>
-            <span class="small">{{ list().length }} shown</span>
-          </div>
-          <div class="attendee-grid">
-            @for (a of list(); track a.registration_id) {
-              <div class="card">
-                <div class="row between">
-                  <div>
-                    <h3 style="font:800 15px Manrope;margin:0 0 5px">{{ a.first_name }} {{ a.last_name }}</h3>
-                    <p class="small">{{ a.payment_status }}</p>
-                  </div>
-                  <span class="pill"
-                        [class.green]="a.attendee_status === 'checked_in'"
-                        [class.yellow]="a.attendee_status === 'not_checked_in'"
-                        [class.red]="a.attendee_status === 'cancelled'">
-                    {{ statusLabel(a.attendee_status) }}
-                  </span>
-                </div>
+          @if (e.team_enabled) {
+            <div class="row" style="gap:8px;margin-bottom:14px">
+              <button type="button" class="btn" [class.primary]="tab() === 'attendees'" [class.soft]="tab() !== 'attendees'" (click)="tab.set('attendees')">
+                Attendees ({{ attendees().length }})
+              </button>
+              <button type="button" class="btn" [class.primary]="tab() === 'teams'" [class.soft]="tab() !== 'teams'" (click)="tab.set('teams')">
+                Teams ({{ teams().length }})
+              </button>
+            </div>
+          }
+
+          @if (tab() === 'teams' && e.team_enabled) {
+            <div class="section">
+              <h2>Teams</h2>
+              <span class="small">{{ teamList().length }} shown</span>
+            </div>
+            @if (teamsError()) {
+              <div class="empty">{{ teamsError() }}</div>
+            } @else {
+              <div class="card" style="overflow-x:auto;padding:0">
+                <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px">
+                  <thead>
+                    <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+                      <th style="padding:12px 14px">Team</th>
+                      <th style="padding:12px 14px">Captain</th>
+                      <th style="padding:12px 14px">Registration Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (t of teamList(); track t.team_id) {
+                      <tr style="border-bottom:1px solid rgba(0,0,0,0.05)">
+                        <td style="padding:12px 14px;font-weight:700">{{ t.team_name }}</td>
+                        <td style="padding:12px 14px">{{ t.captain_name }}</td>
+                        <td style="padding:12px 14px">{{ t.created_at | dateLabel }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="3" style="padding:20px;text-align:center" class="small">No teams found.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
               </div>
-            } @empty {
-              <div class="empty">No attendees found.</div>
             }
-          </div>
+          } @else {
+            <div class="section">
+              <h2>Attendees</h2>
+              <span class="small">{{ list().length }} shown</span>
+            </div>
+            <div class="card" style="overflow-x:auto;padding:0">
+              <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px">
+                <thead>
+                  <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+                    <th style="padding:12px 14px">Name</th>
+                    <th style="padding:12px 14px">Payment</th>
+                    <th style="padding:12px 14px">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (a of list(); track a.registration_id) {
+                    <tr style="border-bottom:1px solid rgba(0,0,0,0.05)">
+                      <td style="padding:12px 14px;font-weight:700">{{ a.first_name }} {{ a.last_name }}</td>
+                      <td style="padding:12px 14px">{{ a.payment_status }}</td>
+                      <td style="padding:12px 14px">
+                        <span class="pill"
+                              [class.green]="a.attendee_status === 'checked_in'"
+                              [class.yellow]="a.attendee_status === 'not_checked_in'"
+                              [class.red]="a.attendee_status === 'cancelled'">
+                          {{ statusLabel(a.attendee_status) }}
+                        </span>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="3" style="padding:20px;text-align:center" class="small">No attendees found.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
         </div>
       </div>
     } @else {

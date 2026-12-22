@@ -31,7 +31,7 @@
         </div>
 
         @if (existing(); as x) {
-          <a class="btn success full" [routerLink]="['/tabs/tickets', x.id]">You're registered · View ticket</a>
+          <a class="btn success full" [routerLink]="['/tabs/tickets', x.public_id ?? x.id]">You're registered · View ticket</a>
         } @else if (!profileComplete()) {
           <div class="notice">Complete your profile to register.</div>
           <a class="btn primary full" routerLink="/tabs/profile">Complete profile</a>

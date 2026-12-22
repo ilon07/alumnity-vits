@@ -47,12 +47,14 @@
                        formControlName="capacity" placeholder="200" />
               </div>
             </div>
-            <div class="field">
-              <label class="check">
-                <input type="checkbox" formControlName="team_enabled" />
-                Allow alumni to form teams
+            <div class="field team-field">
+              <label class="check" for="team_enabled">
+                <input id="team_enabled" type="checkbox" formControlName="team_enabled" />
+                <span class="check-copy">
+                  <strong>Allow alumni to form teams</strong>
+                  <small>Team members still register individually for the event.</small>
+                </span>
               </label>
-              <small>Team members still register individually for the event.</small>
             </div>
             @if (form.controls.team_enabled.value) {
               <div class="field">

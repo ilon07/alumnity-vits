@@ -53,7 +53,7 @@
         }
 
         @if (existing(); as x) {
-          <a class="btn success full" [routerLink]="['/tabs/tickets', x.id]">You're registered · View ticket</a>
+          <a class="btn success full" [routerLink]="['/tabs/tickets', x.public_id ?? x.id]">You're registered · View ticket</a>
         } @else if (e.status !== 'listed') {
           <button class="btn outline full" disabled>Registration closed</button>
         } @else if (availability()?.available === 0) {

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseClient } from '@supabase/supabase-js';
-import { TeamSummary } from '../../models';
+import { EventTeamRow, TeamSummary } from '../../models';
 import { SUPABASE_CLIENT } from '../../supabase-client';
 import { TeamsService } from '../teams.service';
 
@@ -19,6 +19,10 @@ export class SupabaseTeamsService extends TeamsService {
 
   async getMyTeam(eventId: number): Promise<TeamSummary | null> {
     return this.unwrap(await this.sb.rpc('get_my_team', { p_event_id: eventId }));
+  }
+
+  async listForEvent(eventId: number): Promise<EventTeamRow[]> {
+    return this.unwrap(await this.sb.rpc('get_event_teams', { p_event_id: eventId })) ?? [];
   }
 
   async create(eventId: number, name: string): Promise<TeamSummary> {

@@ -29,21 +29,33 @@
             </span>
           </div>
           <div class="perforation"></div>
-          <div class="qr">@if (qr()) { <img [src]="qr()" alt="Ticket QR code" /> }</div>
+          @if (qrPending()) {
+            <div class="notice" style="text-align:center">
+              Create or join a team to unlock your QR ticket.
+              <a class="link" [routerLink]="['/tabs/events', t.event.id, 'team']">Manage my team</a>
+            </div>
+          } @else {
+            <div class="qr">@if (qr()) { <img [src]="qr()" alt="Ticket QR code" /> }</div>
+          }
           <div class="center small" style="margin-top:12px;font-weight:700;letter-spacing:1px;color:var(--navy)">
-            VITS-{{ t.id.toString().padStart(4, '0') }}
+            VITS-{{ t.public_id ? t.public_id.slice(0, 8).toUpperCase() : t.id.toString().padStart(4, '0') }}
         </div>
           <div class="notice" style="text-align:center">
             {{ (t.event.price ?? 0) > 0 ? 'Pay ' + (t.event.price | feeLabel) + ' at the event' : 'Free admission' }}
           </div>
           <div class="ticket-info"><span>Venue</span><strong>{{ t.event.venue }}</strong></div>
+          @if (teamName()) {
+            <div class="ticket-info"><span>Team</span><strong>{{ teamName() }}</strong></div>
+          }
           <div class="ticket-info">
             <span>Check-in status</span>
             <strong>{{ t.attendee_status === 'checked_in' ? 'Checked in' : 'Not checked-in' }}</strong>
           </div>
         </div>
       </div>
-      <button class="btn success full mt2" (click)="download()">Download PNG</button>
+      @if (!qrPending()) {
+        <button class="btn success full mt2" [disabled]="!qr()" (click)="download()">Download PNG</button>
+      }
     } @else {
       <div class="empty">We couldn't find that ticket.</div>
     }

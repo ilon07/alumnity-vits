@@ -279,8 +279,10 @@ CREATE TABLE public.registrations (
     payment_collected_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     qr_token uuid DEFAULT gen_random_uuid() NOT NULL,
+    public_id uuid DEFAULT gen_random_uuid() NOT NULL,
     CONSTRAINT registrations_checkin_consistent CHECK (((attendee_status = 'checked_in'::public.attendee_status) = (checked_in_at IS NOT NULL))),
-    CONSTRAINT registrations_paid_consistent CHECK (((payment_status <> 'paid'::public.payment_status) OR (payment_collected_at IS NOT NULL)))
+    CONSTRAINT registrations_paid_consistent CHECK (((payment_status <> 'paid'::public.payment_status) OR (payment_collected_at IS NOT NULL))),
+    CONSTRAINT registrations_public_id_key UNIQUE (public_id)
 );
 
 
@@ -1136,8 +1138,10 @@ CREATE TABLE public.events (
     status public.event_status DEFAULT 'listed'::public.event_status NOT NULL,
     created_by uuid DEFAULT auth.uid(),
     closed_at timestamp with time zone,
+    public_id uuid DEFAULT gen_random_uuid() NOT NULL,
     CONSTRAINT events_capacity_check CHECK ((capacity > 0)),
-    CONSTRAINT events_price_check CHECK ((price >= (0)::numeric))
+    CONSTRAINT events_price_check CHECK ((price >= (0)::numeric)),
+    CONSTRAINT events_public_id_key UNIQUE (public_id)
 );
 
 
@@ -1437,7 +1441,9 @@ CREATE POLICY events_admin_write ON public.events TO authenticated USING ((( SEL
 -- Name: events events_select; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY events_select ON public.events FOR SELECT TO authenticated USING (true);
+CREATE POLICY events_select ON public.events FOR SELECT TO authenticated USING (((status = 'listed'::public.event_status) OR (( SELECT public.auth_role() AS auth_role) = ANY (ARRAY['admin'::text, 'volunteer'::text])) OR (EXISTS ( SELECT 1
+   FROM public.registrations r
+  WHERE ((r.event_id = events.id) AND (r.user_id = ( SELECT auth.uid() AS uid)))))));
 
 
 --

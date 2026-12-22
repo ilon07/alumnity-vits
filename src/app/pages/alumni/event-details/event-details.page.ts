@@ -15,7 +15,8 @@ import { DateLabelPipe, LongDatePipe, TimeLabelPipe, FeeLabelPipe, EventThemePip
   styleUrl: './event-details.page.scss',
 })
 export class EventDetailsPage {
-  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  private publicId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   private events = inject(EventsService);
   private registrations = inject(RegistrationsService);
 
@@ -33,12 +34,13 @@ export class EventDetailsPage {
   constructor() { void this.load(); }
 
   private async load() {
-    if (!this.id || Number.isNaN(this.id)) { this.loading.set(false); return; }
+    if (!this.UUID_RE.test(this.publicId)) { this.loading.set(false); return; }
     try {
-      this.ev.set(await this.events.get(this.id));
-      this.availability.set(await this.events.availability(this.id));
+      const ev = await this.events.getByPublicId(this.publicId);
+      this.ev.set(ev);
+      this.availability.set(await this.events.availability(ev.id));
       const tickets = await this.registrations.myTickets();
-      this.existing.set(tickets.find((t) => t.event_id === this.id) ?? null);
+      this.existing.set(tickets.find((t) => t.event_id === ev.id) ?? null);
     } catch { this.ev.set(null); }
     finally { this.loading.set(false); }
   }

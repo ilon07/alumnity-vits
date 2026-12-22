@@ -34,10 +34,16 @@ import { DateLabelPipe, FeeLabelPipe, EventThemePipe } from '../pipes/format.pip
             @else if (event().available == null) { Unlimited slots }
             @else { {{ event().available }} slots left }
           </span>
+          @if (event().team_enabled) {
+            <span>
+              ◎ Team limit:
+              {{ event().team_limit == null ? 'Unlimited' : 'Up to ' + event().team_limit + ' members' }}
+            </span>
+          }
         </div>
         <div class="event-bottom">
           <span class="price">{{ event().price | feeLabel }}</span>
-          <a class="btn primary" [routerLink]="[linkPrefix(), event().id]">View event</a>
+          <a class="btn primary" [routerLink]="[linkPrefix(), event().public_id ?? event().id]">View event</a>
         </div>
       </div>
     </article>

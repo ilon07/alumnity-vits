@@ -32,7 +32,7 @@ export class SupabaseRegistrationsService extends RegistrationsService {
   async myTickets(): Promise<MyTicket[]> {
     return this.unwrap(
       await this.sb.from('registrations')
-        .select('*, event:events(id, name, venue, event_date, price, status, banner_url)')
+        .select('*, event:events(id, name, venue, event_date, price, status, banner_url, team_enabled)')
         .order('created_at', { ascending: false }),
     );
   }

@@ -4,7 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent, ToastController } from '@ionic/angular/standalone';
 import { EventsService } from '../../../core/repositories/events.service';
 import { RegistrationsService } from '../../../core/repositories/registrations.service';
-import { Attendee, EventItem } from '../../../core/models';
+import { TeamsService } from '../../../core/repositories/teams.service';
+import { Attendee, EventItem, EventTeamRow } from '../../../core/models';
 import { DateLabelPipe, FeeLabelPipe } from '../../../shared/pipes/format.pipes';
 import { attendeesToCsv, downloadCsv } from '../../../shared/utils/csv';
 
@@ -19,16 +20,28 @@ export class AttendeesPage {
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   private events = inject(EventsService);
   private registrations = inject(RegistrationsService);
+  private teamsService = inject(TeamsService);
   private toastCtrl = inject(ToastController);
 
   q = signal('');
+  tab = signal<'attendees' | 'teams'>('attendees');
   ev = signal<EventItem | null>(null);
   attendees = signal<Attendee[]>([]);
+  teams = signal<EventTeamRow[]>([]);
+  teamsError = signal<string | null>(null);
 
   list = computed(() => {
     const query = this.q().toLowerCase().trim();
     return this.attendees().filter((a) =>
       !query || (a.first_name + ' ' + a.last_name).toLowerCase().includes(query));
+  });
+
+  teamList = computed(() => {
+    const query = this.q().toLowerCase().trim();
+    return this.teams().filter((t) =>
+      !query
+      || t.team_name.toLowerCase().includes(query)
+      || t.captain_name.toLowerCase().includes(query));
   });
 
   checkedInCount = computed(() =>
@@ -37,8 +50,17 @@ export class AttendeesPage {
   constructor() { void this.load(); }
 
   private async load() {
-    this.ev.set(await this.events.get(this.id));
+    const ev = await this.events.get(this.id);
+    this.ev.set(ev);
     this.attendees.set(await this.registrations.listForEvent(this.id));
+    if (ev.team_enabled) {
+      try {
+        this.teams.set(await this.teamsService.listForEvent(this.id));
+        this.teamsError.set(null);
+      } catch (e) {
+        this.teamsError.set((e as Error).message || 'Could not load teams.');
+      }
+    }
   }
 
   async download() {

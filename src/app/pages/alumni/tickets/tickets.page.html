@@ -19,7 +19,7 @@
           </div>
         </div>
         <a class="btn full mt2" [class.primary]="i === 0" [class.outline]="i !== 0"
-           [routerLink]="['/tabs/tickets', t.id]">View ticket →</a>
+           [routerLink]="['/tabs/tickets', t.public_id ?? t.id]">View ticket →</a>
       </article>
     } @empty {
       <div class="empty">No tickets yet. Register for an event to get your QR pass.</div>

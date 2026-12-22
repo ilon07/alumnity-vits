@@ -23,7 +23,14 @@ export class SupabaseEventsService extends EventsService {
     const rows = this.unwrap(
       await this.sb.rpc('get_events_with_availability'),
     ) as EventWithAvailability[];
-    return rows.filter((e) => e.status === 'listed');
+    const listed = rows.filter((e) => e.status === 'listed');
+    if (!listed.length) return listed;
+
+    const idRows = this.unwrap(
+      await this.sb.from('events').select('id, public_id').in('id', listed.map((e) => e.id)),
+    ) as { id: number; public_id: string }[];
+    const byId = new Map(idRows.map((r) => [r.id, r.public_id]));
+    return listed.map((e) => ({ ...e, public_id: byId.get(e.id) ?? e.public_id }));
   }
 
   async listAll(): Promise<EventItem[]> {
@@ -34,6 +41,12 @@ export class SupabaseEventsService extends EventsService {
 
   async get(id: number): Promise<EventItem> {
     return this.unwrap(await this.sb.from('events').select('*').eq('id', id).single<EventItem>());
+  }
+
+  async getByPublicId(publicId: string): Promise<EventItem> {
+    return this.unwrap(
+      await this.sb.from('events').select('*').eq('public_id', publicId).single<EventItem>(),
+    );
   }
 
   async availability(eventId: number): Promise<EventAvailability> {
