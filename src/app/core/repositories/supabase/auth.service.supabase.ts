@@ -78,7 +78,12 @@ export class SupabaseAuthService extends AuthService {
   async signUp(input: SignUpInput): Promise<void> {
     const { email, password, ...profile } = input;
     const { error } = await this.sb.auth.signUp({
-      email, password, options: { data: profile },
+      email,
+      password,
+      options: {
+        data: profile,
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
     });
     if (error) throw error;
   }

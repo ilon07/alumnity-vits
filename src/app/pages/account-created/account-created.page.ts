@@ -9,9 +9,11 @@ import { IonContent } from '@ionic/angular/standalone';
   template: `
     <ion-content>
       <div class="main center" style="padding-top: 80px;">
-        <div class="success-icon">✅</div>
-        <h1 class="title">Account created</h1>
-        <p class="sub">Your account has been created successfully. You can now log in.</p>
+        <div class="success-icon">📧</div>
+        <h1 class="title">Check your email</h1>
+        <p class="sub">
+          Your account has been created. Please open the confirmation link we sent to your email before logging in.
+        </p>
         <a class="btn primary full mt2" routerLink="/login">Back to Login</a>
       </div>
     </ion-content>
