@@ -12,18 +12,18 @@ import { AuthService } from '../../core/repositories/auth.service';
     <ion-content>
       <div style="min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px;">
         <div class="card center" style="width: 100%; max-width: 440px; padding: 32px 24px;">
-          <div class="success-icon" style="margin: 0 auto 14px;">📧</div>
-          <h1 class="title" style="font-size: 26px; margin-bottom: 6px;">Verify your email</h1>
-          <p class="sub" style="margin-bottom: 16px;">
-            Enter the verification code sent to
-            <strong>{{ email() || 'your email' }}</strong>.
-          </p>
-
-          <div class="notice" style="text-align: left; font-size: 13px; margin-bottom: 20px;">
-            Can't find the email? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
-          </div>
-
           @if (!verified()) {
+            <div class="success-icon" style="margin: 0 auto 14px;">📧</div>
+            <h1 class="title" style="font-size: 26px; margin-bottom: 6px;">Verify your email</h1>
+            <p class="sub" style="margin-bottom: 16px;">
+              Enter the verification code sent to
+              <strong>{{ email() || 'your email' }}</strong>.
+            </p>
+
+            <div class="notice" style="text-align: left; font-size: 13px; margin-bottom: 20px;">
+              Can't find the email? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
+            </div>
+
             <form (ngSubmit)="verify()" style="text-align: left;">
               <label class="small" style="font-weight: 700; display: block; margin-bottom: 6px;">Email</label>
               <input
@@ -65,12 +65,16 @@ import { AuthService } from '../../core/repositories/auth.service';
               (click)="resend()">
               {{ cooldown() > 0 ? 'Resend code in ' + cooldown() + 's' : 'Resend code' }}
             </button>
-          } @else {
-            <div class="notice" style="margin-top: 16px;">Your email has been verified! You can now log in.</div>
-            <a class="btn primary full mt2" routerLink="/login">Go to Login</a>
-          }
 
-          <a class="btn outline full mt" routerLink="/login">Back to Login</a>
+            <a class="btn outline full mt" routerLink="/login">Back to Login</a>
+          } @else {
+            <div class="success-icon" style="margin: 0 auto 14px;">✅</div>
+            <h1 class="title" style="font-size: 26px; margin-bottom: 6px;">Email verified</h1>
+            <p class="sub" style="margin-bottom: 20px;">
+              Your email has been verified! You can now log in with your newly created account.
+            </p>
+            <a class="btn primary full" routerLink="/login">Go to Login</a>
+          }
         </div>
       </div>
     </ion-content>
