@@ -97,6 +97,18 @@ export class AccountCreatedPage {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTimer());
+    this.initFromState();
+  }
+
+  ionViewWillEnter() {
+    this.initFromState();
+  }
+
+  private initFromState() {
+    this.verified.set(false);
+    this.code.set('');
+    this.error.set(null);
+    this.busy.set(false);
     const navState = this.router.getCurrentNavigation()?.extras.state as { email?: string } | undefined;
     const histState = history.state as { email?: string } | undefined;
     const initialEmail = navState?.email ?? histState?.email ?? '';
