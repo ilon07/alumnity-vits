@@ -10,58 +10,64 @@ import { AuthService } from '../../core/repositories/auth.service';
   imports: [IonContent, FormsModule, RouterLink],
   template: `
     <ion-content>
-      <div class="main center" style="padding-top: 64px; max-width: 420px;">
-        <div class="success-icon">📧</div>
-        <h1 class="title">Verify your email</h1>
-        <p class="sub">
-          Enter the 6-digit verification code sent to
-          <strong>{{ email() || 'your email' }}</strong>.
-        </p>
+      <div style="min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px;">
+        <div class="card center" style="width: 100%; max-width: 440px; padding: 32px 24px;">
+          <div class="success-icon" style="margin: 0 auto 14px;">📧</div>
+          <h1 class="title" style="font-size: 26px; margin-bottom: 6px;">Verify your email</h1>
+          <p class="sub" style="margin-bottom: 16px;">
+            Enter the 6-digit verification code sent to
+            <strong>{{ email() || 'your email' }}</strong>.
+          </p>
 
-        @if (!verified()) {
-          <form (ngSubmit)="verify()" style="text-align: left; margin-top: 20px;">
-            <label class="small" style="font-weight: 700; display: block; margin-bottom: 6px;">Email</label>
-            <input
-              type="email"
-              name="email"
-              [ngModel]="email()"
-              (ngModelChange)="email.set($event)"
-              placeholder="you@example.com"
-              required
-              style="width: 100%; margin-bottom: 12px;"
-            />
+          <div class="notice" style="text-align: left; font-size: 13px; margin-bottom: 20px;">
+            Can't find the email? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
+          </div>
 
-            <label class="small" style="font-weight: 700; display: block; margin-bottom: 6px;">6-digit code</label>
-            <input
-              type="text"
-              name="code"
-              inputmode="numeric"
-              maxlength="6"
-              [ngModel]="code()"
-              (ngModelChange)="onCodeInput($event)"
-              placeholder="000000"
-              required
-              style="width: 100%; letter-spacing: 6px; text-align: center; font-size: 20px; font-weight: 700;"
-            />
+          @if (!verified()) {
+            <form (ngSubmit)="verify()" style="text-align: left;">
+              <label class="small" style="font-weight: 700; display: block; margin-bottom: 6px;">Email</label>
+              <input
+                type="email"
+                name="email"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event)"
+                placeholder="you@example.com"
+                required
+                style="width: 100%; margin-bottom: 14px;"
+              />
 
-            @if (error()) {
-              <p class="small" style="color: var(--red, #dc2626); margin-top: 10px;">{{ error() }}</p>
-            }
+              <label class="small" style="font-weight: 700; display: block; margin-bottom: 6px;">6-digit code</label>
+              <input
+                type="text"
+                name="code"
+                inputmode="numeric"
+                maxlength="6"
+                [ngModel]="code()"
+                (ngModelChange)="onCodeInput($event)"
+                placeholder="000000"
+                required
+                style="width: 100%; letter-spacing: 8px; text-align: center; font-size: 22px; font-weight: 800;"
+              />
 
-            <button class="btn primary full mt2" type="submit" [disabled]="busy() || code().length !== 6 || !email()">
-              {{ busy() ? 'Verifying…' : 'Verify code' }}
+              @if (error()) {
+                <p class="small" style="color: var(--red, #dc2626); margin-top: 10px;">{{ error() }}</p>
+              }
+
+              <button class="btn primary full mt2" type="submit" [disabled]="busy() || code().length !== 6 || !email()">
+                {{ busy() ? 'Verifying…' : 'Verify code' }}
+              </button>
+            </form>
+
+            <button class="btn soft full mt" type="button" [disabled]="busy() || !email()" (click)="resend()">
+              Resend code
             </button>
-          </form>
+          } @else {
+            <div class="notice" style="margin-top: 16px;">Your email has been verified! You can now log in.</div>
+            <a class="btn primary full mt2" routerLink="/login">Go to Login</a>
+          }
 
-          <button class="btn soft full mt" type="button" [disabled]="busy() || !email()" (click)="resend()">
-            Resend code
-          </button>
-        } @else {
-          <div class="notice" style="margin-top: 16px;">Your email has been verified! You can now log in.</div>
-          <a class="btn primary full mt2" routerLink="/login">Go to Login</a>
-        }
-
-        <a class="btn outline full mt" routerLink="/login">Back to Login</a>
+          <a class="btn outline full mt" routerLink="/login">Back to Login</a>
+        </div>
       </div>
     </ion-content>
   `,
