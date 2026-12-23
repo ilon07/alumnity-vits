@@ -38,7 +38,7 @@ import { AuthService } from '../../core/repositories/auth.service';
               inputmode="numeric"
               maxlength="6"
               [ngModel]="code()"
-              (ngModelChange)="code.set(($event || '').replace(/\\D/g, '').slice(0, 6))"
+              (ngModelChange)="onCodeInput($event)"
               placeholder="000000"
               required
               style="width: 100%; letter-spacing: 6px; text-align: center; font-size: 20px; font-weight: 700;"
@@ -82,6 +82,10 @@ export class AccountCreatedPage {
     const histState = history.state as { email?: string } | undefined;
     const initialEmail = navState?.email ?? histState?.email ?? '';
     if (initialEmail) this.email.set(initialEmail);
+  }
+
+  onCodeInput(value: string) {
+    this.code.set((value ?? '').replace(/\D/g, '').slice(0, 6));
   }
 
   async verify() {
