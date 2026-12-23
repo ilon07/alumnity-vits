@@ -80,10 +80,33 @@ export class SupabaseAuthService extends AuthService {
     const { error } = await this.sb.auth.signUp({
       email,
       password,
-      options: {
-        data: profile,
-        emailRedirectTo: `${window.location.origin}/login`,
-      },
+      options: { data: profile },
+    });
+    if (error) throw error;
+  }
+
+  async verifySignupOtp(email: string, token: string): Promise<void> {
+    const { data, error } = await this.sb.auth.verifyOtp({
+      email,
+      token,
+      type: 'signup',
+    });
+    if (error) throw error;
+    if (data.user) {
+      const { data: row } = await this.sb
+        .from('users').select(USER_COLUMNS)
+        .eq('id', data.user.id).single<AppUser>();
+      if (row) {
+        this._currentUser.set(row);
+        this._currentRole.set(row.role);
+      }
+    }
+  }
+
+  async resendSignupOtp(email: string): Promise<void> {
+    const { error } = await this.sb.auth.resend({
+      type: 'signup',
+      email,
     });
     if (error) throw error;
   }

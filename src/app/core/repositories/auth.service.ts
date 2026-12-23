@@ -10,6 +10,8 @@ export abstract class AuthService {
   abstract ready(): Promise<void>;
   abstract signIn(input: SignInInput): Promise<void>;
   abstract signUp(input: SignUpInput): Promise<void>;
+  abstract verifySignupOtp(email: string, token: string): Promise<void>;
+  abstract resendSignupOtp(email: string): Promise<void>;
   abstract registerVolunteer(input: VolunteerRegistrationInput): Promise<void>;
   abstract hasPendingVolunteerSetup(): Promise<boolean>;
   abstract setupPassword(password: string): Promise<void>;

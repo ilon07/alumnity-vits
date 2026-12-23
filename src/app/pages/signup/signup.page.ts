@@ -111,7 +111,10 @@ export class SignUpPage {
       input.first_name = input.first_name.trim().replace(/ {2,}/g, ' ');
       input.last_name = input.last_name.trim().replace(/ {2,}/g, ' ');
       await this.auth.signUp(input);
-      await this.router.navigateByUrl('/account-created', { replaceUrl: true });
+      await this.router.navigateByUrl('/account-created', {
+        replaceUrl: true,
+        state: { email: input.email.trim().toLowerCase() },
+      });
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {

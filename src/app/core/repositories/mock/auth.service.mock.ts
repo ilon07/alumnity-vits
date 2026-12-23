@@ -48,6 +48,14 @@ async signUp(input: SignUpInput): Promise<void> {
   }));
 }
 
+  async verifySignupOtp(_email: string, _token: string): Promise<void> {
+    return;
+  }
+
+  async resendSignupOtp(_email: string): Promise<void> {
+    return;
+  }
+
   async registerVolunteer(input: VolunteerRegistrationInput): Promise<void> {
     await this.db.ensureLoaded();
     const duplicate = this.db.state().volunteerRequests.some(
